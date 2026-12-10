@@ -1,0 +1,54 @@
+[build-system]
+requires = ["maturin>=1.7,<2"]
+build-backend = "maturin"
+
+[project]
+name = "study-time-tools"
+description = "Study Time tools: memory checker, SQLite history, dashboard, course folder prep, flashcards and an MCP server for the Study Time skills"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Chukwuebuka Madu" }]
+dynamic = ["version"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Rust",
+  "Topic :: Education",
+]
+dependencies = [
+  "mcp>=1.10",
+  "pydantic>=2.5",
+  "jinja2>=3.1",
+  "platformdirs>=3",
+  "pypdf>=4",
+  "python-pptx>=0.6.21",
+  "python-docx>=1.0",
+]
+
+[project.optional-dependencies]
+anki = ["genanki>=0.13"]
+dev = ["pytest>=8", "ruff>=0.5", "maturin>=1.7"]
+
+[project.scripts]
+study-time = "study_time.cli:main"
+
+[project.urls]
+Repository = "https://github.com/Michex111/study-time-skills"
+
+[tool.maturin]
+manifest-path = "bindings/Cargo.toml"
+python-source = "python"
+module-name = "study_time._core"
+features = ["pyo3/extension-module"]
+include = [{ path = "python/study_time/dashboard/templates/*", format = ["sdist", "wheel"] }]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+src = ["python", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]

@@ -1,0 +1,48 @@
+{
+  "_comment": "Read by scripts/build_plugins.py. Edit skills in src/ only, then run: python scripts/build_plugins.py",
+  "skills": {
+    "study-planner": [
+      "formatting.md"
+    ],
+    "lesson-summary": [
+      "formatting.md",
+      "memory-contract.md"
+    ],
+    "breakdown": [
+      "formatting.md",
+      "memory-contract.md"
+    ],
+    "summarise": [
+      "formatting.md",
+      "memory-contract.md"
+    ],
+    "course-summary": [
+      "formatting.md",
+      "memory-contract.md"
+    ],
+    "quiz-me": [
+      "formatting.md",
+      "memory-contract.md",
+      "question-delivery.md"
+    ],
+    "test-me": [
+      "formatting.md",
+      "memory-contract.md",
+      "question-delivery.md"
+    ],
+    "answer": [
+      "formatting.md",
+      "memory-contract.md"
+    ],
+    "hone-skills": [
+      "formatting.md",
+      "memory-contract.md",
+      "question-delivery.md"
+    ]
+  },
+  "plugin_files": {
+    "study-time": "src/plugins/study-time",
+    "study-time-suite": "src/plugins/study-time-suite"
+  },
+  "extra_copies": {}
+}
