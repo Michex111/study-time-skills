@@ -44,5 +44,7 @@
     "study-time": "src/plugins/study-time",
     "study-time-suite": "src/plugins/study-time-suite"
   },
-  "extra_copies": {}
+  "extra_copies": {
+    "python/study_time/data/approved-sources.md": "src/skills/study-planner/approved-sources.md"
+  }
 }

@@ -981,3 +981,69 @@ pub fn course_status(store: &Store, course_id: &str) -> Result<CourseStatus> {
         top_difficulties,
     })
 }
+
+/// One flashcard source item, already split into its parts.
+#[derive(Debug, Clone, Serialize)]
+pub struct CardSource {
+    pub lesson_id: String,
+    pub item_id: String,
+    /// question, tricky, forgettable or formula
+    pub kind: String,
+    pub title: String,
+    pub body: String,
+    /// Labelled fields of the item (answer, avoid, hook, use when, objectives, needs, ...).
+    pub fields: BTreeMap<String, String>,
+}
+
+/// Items that make good flashcards: question banks, traps, easy-to-forget details and formulas.
+pub fn card_sources(store: &Store, course_id: &str, scope: &[String]) -> Result<Vec<CardSource>> {
+    require_course(store, course_id)?;
+    let conn = store.conn();
+    let index: Vec<(String, i64)> = {
+        let mut st =
+            conn.prepare("SELECT lesson_id, number FROM lesson WHERE course_id = ?1 ORDER BY number")?;
+        let rows = st.query_map([course_id], |r| Ok((r.get(0)?, r.get(1)?)))?;
+        rows.collect::<rusqlite::Result<Vec<_>>>()?
+    };
+    let wanted: Vec<String> = if scope.is_empty() {
+        index.iter().map(|(l, _)| l.clone()).collect()
+    } else {
+        scope.iter().filter_map(|s| lesson_for(s, &index)).collect()
+    };
+    let mut st = conn.prepare(
+        "SELECT block, key, value, part, item_id FROM memory_line
+         WHERE course_id = ?1 AND part IN ('questions', 'tricky', 'forgettable', 'formulas') ORDER BY block, seq",
+    )?;
+    let rows = st.query_map([course_id], |r| {
+        Ok((
+            r.get::<_, String>(0)?,
+            r.get::<_, String>(1)?,
+            r.get::<_, String>(2)?,
+            r.get::<_, String>(3)?,
+            r.get::<_, Option<String>>(4)?,
+        ))
+    })?;
+    let mut out = Vec::new();
+    for row in rows {
+        let (block, _key, value, part, item) = row?;
+        if !wanted.contains(&block) {
+            continue;
+        }
+        let sv = crate::memory::model::split_value(&value, false);
+        let kind = match part.as_str() {
+            "questions" => "question",
+            "formulas" => "formula",
+            other => other,
+        };
+        out.push(CardSource {
+            lesson_id: block,
+            item_id: item.unwrap_or_default(),
+            kind: kind.to_string(),
+            title: sv.head.first().cloned().unwrap_or_default(),
+            body: sv.head.iter().skip(1).cloned().collect::<Vec<_>>().join(" :: "),
+            fields: sv.fields.into_iter().collect(),
+        });
+    }
+    out.sort_by_key(|c| lesson_number(&c.lesson_id).unwrap_or(u32::MAX));
+    Ok(out)
+}

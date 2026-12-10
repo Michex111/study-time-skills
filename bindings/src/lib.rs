@@ -262,6 +262,11 @@ impl Core {
         out(self.with(retrieve::course_list))
     }
 
+    #[pyo3(signature = (course_id, scope = vec![]))]
+    fn card_sources(&self, course_id: &str, scope: Vec<String>) -> PyResult<String> {
+        out(self.with(|s| retrieve::card_sources(s, course_id, &scope)))
+    }
+
     fn course_status(&self, course_id: &str) -> PyResult<String> {
         out(self.with(|s| retrieve::course_status(s, course_id)))
     }
