@@ -46,9 +46,11 @@ include = [{ path = "python/study_time/dashboard/templates/*", format = ["sdist"
 testpaths = ["tests"]
 
 [tool.ruff]
-line-length = 110
+line-length = 120
 target-version = "py310"
 src = ["python", "tests", "scripts"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]
+# Formatting owns line width; long lines left are prose (tool descriptions).
+ignore = ["E501"]

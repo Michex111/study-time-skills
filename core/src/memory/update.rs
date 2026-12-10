@@ -346,3 +346,63 @@ fn finish(
         report,
     })
 }
+
+#[derive(Debug, Clone, Serialize)]
+pub struct FileUpdate {
+    pub path: std::path::PathBuf,
+    pub created: bool,
+    pub backup: Option<std::path::PathBuf>,
+    pub written: Vec<(String, u32)>,
+    pub rev_adjusted: Vec<(String, u32, u32)>,
+    pub index_synced: Vec<String>,
+    pub errors: usize,
+    pub warnings: usize,
+    pub issues: Vec<super::validate::Issue>,
+}
+
+fn save(path: &std::path::Path, out: UpdateOutcome, keep_backups: usize) -> Result<FileUpdate> {
+    let created = !path.exists();
+    let backup = crate::fsutil::backup(path, keep_backups)?;
+    crate::fsutil::atomic_write(path, out.text.as_bytes())?;
+    Ok(FileUpdate {
+        path: path.to_path_buf(),
+        created,
+        backup,
+        written: out.written,
+        rev_adjusted: out.rev_adjusted,
+        index_synced: out.index_synced,
+        errors: out.report.errors,
+        warnings: out.report.warnings,
+        issues: out.report.issues,
+    })
+}
+
+/// Merge whole blocks into a memory file (created if missing). Backup first, atomic write.
+pub fn write_blocks_file(
+    path: &std::path::Path,
+    incoming: &str,
+    opts: &UpdateOptions,
+    keep_backups: usize,
+) -> Result<FileUpdate> {
+    let existing = if path.exists() {
+        crate::fsutil::read_text(path)?
+    } else {
+        String::new()
+    };
+    let out = write_blocks(&existing, incoming, opts)?;
+    save(path, out, keep_backups)
+}
+
+/// Patch keys of one block in a memory file. Backup first, atomic write.
+pub fn patch_block_file(
+    path: &std::path::Path,
+    block: &str,
+    set: &[(String, String)],
+    remove: &[String],
+    opts: &UpdateOptions,
+    keep_backups: usize,
+) -> Result<FileUpdate> {
+    let existing = crate::fsutil::read_text(path)?;
+    let out = patch_block(&existing, block, set, remove, opts)?;
+    save(path, out, keep_backups)
+}

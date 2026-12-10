@@ -8,11 +8,17 @@
 //! * [`analytics`]: mastery, weak points, trends, streaks, heatmap and reviews;
 //! * [`session`]: one course per chat session.
 
+pub mod analytics;
+pub mod dashboard;
 pub mod error;
 pub mod fsutil;
+pub mod history;
 pub mod index;
 pub mod memory;
+pub mod retrieve;
+pub mod session;
 pub mod store;
 pub mod util;
+pub mod webcache;
 
 pub use error::{CoreError, Result};

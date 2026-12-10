@@ -706,7 +706,9 @@ dependencies = [
 name = "study-time-bindings"
 version = "0.2.0"
 dependencies = [
+ "chrono",
  "pyo3",
+ "serde",
  "serde_json",
  "study-time-core",
 ]
