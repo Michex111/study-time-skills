@@ -9,6 +9,7 @@ use study_time_core::memory::validate::{validate, RULES};
 fn valid() -> String {
     std::fs::read_to_string(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/valid_course.md"))
         .unwrap()
+        .replace("\r\n", "\n")
 }
 
 fn drop_line(v: &str, prefix: &str) -> String {

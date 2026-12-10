@@ -36,6 +36,7 @@ BUNDLE = "study-time"
 
 def strip_frontmatter(text: str) -> str:
     """Return the SKILL.md body: drop the leading '---' block and the blank lines after it."""
+    text = text.replace("\r\n", "\n")
     if not text.startswith("---\n"):
         return text
     end = text.find("\n---\n", 4)

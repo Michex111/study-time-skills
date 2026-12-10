@@ -61,9 +61,10 @@ def test_tools_listed_and_answer_json(tmp_path):
     other.mkdir(parents=True)
     (other / "study-time-memory.md").write_text(
         (FIXTURES / "valid_course.md")
-        .read_text()
+        .read_text(encoding="utf-8")
         .replace("STAT 1010", "MATH 1200")
-        .replace("Introductory Probability", "Linear Algebra I")
+        .replace("Introductory Probability", "Linear Algebra I"),
+        encoding="utf-8",
     )
 
     async def calls(s: ClientSession):
