@@ -1,0 +1,16 @@
+{% set wps = d.weak_points if c is not defined else d.weak_points | selectattr("course_id", "equalto", c.course_id) | list %}
+{% if wps %}
+<div class="scroll-x"><table class="data sortable" data-test="weak">
+  <thead><tr><th>Weak point</th><th>Lesson</th><th class="num">Mastery</th><th class="num">Answers</th><th>Trend</th><th>Next step</th></tr></thead>
+  <tbody>
+  {% for w in wps %}<tr data-course="{{ w.course_id }}">
+    <td><span class="tag">{{ w.item_kind or "objective" }}</span> {{ w.text or w.target_ref }}</td>
+    <td>{{ w.lesson_title or w.lesson_id }}{% if c is not defined and d.courses | length > 1 %}<br><span class="muted small">{{ d.course_titles.get(w.course_id, w.course_id) }}</span>{% endif %}</td>
+    <td class="num" data-sort="{{ w.mastery if w.mastery is not none else -1 }}">{{ w.mastery | pct }}</td>
+    <td class="num">{{ w.evidence_n }}</td>
+    <td>{% if w.trend == "improving" %}<span class="trend up">↑ improving</span>{% elif w.trend == "declining" %}<span class="trend down">↓ declining</span>{% elif w.trend %}<span class="trend">→ steady</span>{% else %}<span class="muted">–</span>{% endif %}</td>
+    <td><code class="next">{{ w.suggestion }}</code></td>
+  </tr>{% endfor %}
+  </tbody>
+</table></div>
+{% else %}<p class="muted">No weak points yet: quizzes and tests will show them here.</p>{% endif %}

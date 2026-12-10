@@ -1,0 +1,17 @@
+<div class="cards" data-test="cards">
+{% for c in d.courses %}{% set cs = c.summary %}
+  <a class="card course-card" href="{{ c.page }}" data-course="{{ c.course_id }}" style="--slot: var(--series-{{ c.slot }})">
+    <div class="card-head"><span class="swatch" aria-hidden="true"></span><h3>{{ cs.title }}</h3><span class="muted small">{{ cs.code or "" }}</span></div>
+    <div class="meter" role="img" aria-label="{{ cs.lessons_complete }} of {{ cs.lessons_total }} lessons planned"><span style="width: {{ (100 * cs.lessons_complete / cs.lessons_total) | round(1) if cs.lessons_total else 0 }}%"></span></div>
+    <dl class="mini">
+      <div><dt>Planned</dt><dd data-test="planned">{{ cs.lessons_complete }} of {{ cs.lessons_total }}</dd></div>
+      <div><dt>Mastery</dt><dd data-test="mastery">{{ c.mastery | pct }}</dd></div>
+      <div><dt>Open gaps</dt><dd>{{ cs.open_gaps }}</dd></div>
+      <div><dt>Last activity</dt><dd>{{ (cs.last_activity_at | date) or "–" }}</dd></div>
+    </dl>
+    {% if cs.memory_status in ("ERRORS", "DAMAGED") %}<p class="status serious"><span aria-hidden="true">!</span> Memory {{ cs.memory_status | lower }}: run study-planner</p>{% endif %}
+  </a>
+{% else %}
+  <p class="muted">No courses yet. Run study-planner on a course folder; the memory is indexed when it is saved.</p>
+{% endfor %}
+</div>

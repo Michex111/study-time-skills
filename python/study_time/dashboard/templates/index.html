@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Study Time dashboard{% endblock %}
+{% block main %}
+{% set t = d.totals %}{% set s = d.streaks %}
+<section class="profile card" aria-label="Totals">
+  <div class="who">
+    <div class="avatar" aria-hidden="true">{{ (d.student_name or "S")[:1] | upper }}</div>
+    <div>
+      <h1>{{ d.student_name or "Your study" }}</h1>
+      <p class="muted">{{ d.courses | length }} course{{ "" if d.courses | length == 1 else "s" }} · {{ t.lessons_planned }} lessons planned · {{ t.activities }} activities</p>
+    </div>
+  </div>
+  <div class="hero" aria-label="Current streak">
+    <span class="hero-value" data-test="streak-current">{{ s.current }}</span>
+    <span class="hero-label">day streak<br><span class="muted">longest {{ s.longest }}</span></span>
+  </div>
+  <dl class="tiles">
+    <div class="tile"><dt>Quizzes</dt><dd data-test="quizzes">{{ t.quizzes }}</dd></div>
+    <div class="tile"><dt>Tests</dt><dd data-test="tests">{{ t.tests }}</dd></div>
+    <div class="tile"><dt>Questions answered</dt><dd data-test="questions">{{ t.questions_answered }}</dd></div>
+    <div class="tile"><dt>Average score</dt><dd data-test="average">{{ "–" if t.average_percent is none else (t.average_percent | round | int | string) + "%" }}</dd></div>
+    <div class="tile"><dt>Summaries requested</dt><dd>{{ t.summaries }}</dd></div>
+  </dl>
+</section>
+
+<div class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-tab="overview">Overview</button>
+  <button role="tab" aria-selected="false" data-tab="courses">Courses</button>
+  <button role="tab" aria-selected="false" data-tab="history">History</button>
+  <button role="tab" aria-selected="false" data-tab="weak">Weak points</button>
+</div>
+
+<div class="filters" aria-label="Filters">
+  <label>Course
+    <select id="f-course"><option value="">All courses</option>
+    {% for c in d.courses %}<option value="{{ c.course_id }}">{{ c.summary.title }}</option>{% endfor %}
+    </select></label>
+  <label>Period
+    <select id="f-range"><option value="0">All time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></label>
+</div>
+
+<section class="panel" data-panel="overview">
+  <div class="card">
+    <div class="card-head">
+      <h2 id="heat-title">{{ d.heatmap.total }} activities in the last year</h2>
+      <span class="spacer"></span>
+      {% if d.heatmaps_by_year %}<select id="f-year" aria-label="Year"><option value="">Last 12 months</option>{% for y in d.heatmaps_by_year %}<option>{{ y }}</option>{% endfor %}</select>{% endif %}
+    </div>
+    <div class="heatmap" id="heatmap" data-test="heatmap" aria-label="Activity per day"></div>
+    <div class="legend-scale muted small"><span>Less</span>{% for l in range(5) %}<i class="lvl lvl{{ l }}"></i>{% endfor %}<span>More</span></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Score trend</h2>
+      <p class="muted small">Quiz, test and hone-skills scores (%) over time, by course</p>
+      <div id="trend" class="chart" data-test="trend"></div>
+      <div id="trend-legend" class="legend"></div>
+      <details class="table-view"><summary>Table view</summary><table class="data" id="trend-table"><thead><tr><th>Date</th><th>Course</th><th>Kind</th><th>Score</th></tr></thead><tbody>
+      {% for p in d.scores %}<tr><td>{{ p.at | date }}</td><td>{{ p.course_id }}</td><td>{{ p.kind }}</td><td>{{ p.percent }}%</td></tr>{% endfor %}
+      </tbody></table></details>
+    </div>
+    <div class="card">
+      <h2>Due for review today</h2>
+      {% if d.due %}
+      <ul class="list" data-test="due">
+        {% for r in d.due[:8] %}<li data-course="{{ r.course_id }}"><span class="tag">{{ r.kind }}</span> {{ r.text or r.target_ref }} <span class="muted">· {% if d.courses | length > 1 %}{{ d.course_titles.get(r.course_id, r.course_id) }}, {% endif %}{{ r.lesson_id | lesson_words }}{% if r.overdue_days %} · {{ r.overdue_days }} day{{ "" if r.overdue_days == 1 else "s" }} overdue{% endif %}</span> <code class="next">{{ r.suggestion }}</code></li>{% endfor %}
+      </ul>
+      {% else %}<p class="muted">Nothing is due. Take a quiz to start the review schedule.</p>{% endif %}
+    </div>
+  </div>
+  {% include "_cards.html" %}
+</section>
+
+<section class="panel" data-panel="courses" hidden>
+  {% include "_cards.html" %}
+</section>
+
+<section class="panel" data-panel="history" hidden>
+  <div class="card">
+    <h2>Activity</h2>
+    <label class="small">Kind <select id="f-kind"><option value="">Everything</option><option value="quiz">Quizzes</option><option value="test">Tests</option><option value="hone">Hone-skills</option><option value="summary">Summaries</option><option value="plan_lesson">Planning</option><option value="other">Other</option></select></label>
+    <ol class="feed" id="feed" data-test="feed">
+      {% for a in d.feed[:100] %}<li data-course="{{ a.course_id or '' }}" data-kind="{{ a.kind }}" data-at="{{ a.finished_at }}"><span class="dot k-{{ a.kind }}" aria-hidden="true"></span><span class="feed-text">{{ a.text }}</span> <span class="muted small">{{ a.course_title or "" }} · {{ a.finished_at | date }}</span></li>
+      {% else %}<li class="muted">No activity yet. Plan a lesson with study-planner, then quiz yourself.</li>{% endfor %}
+    </ol>
+  </div>
+</section>
+
+<section class="panel" data-panel="weak" hidden>
+  <div class="card">
+    <h2>Weak points</h2>
+    <p class="muted small">Objectives below {{ (d.config.mastery_threshold * 100) | round | int }}% mastery with at least {{ d.config.min_evidence }} answers, and traps missed {{ d.config.trouble_misses }}+ times in their last {{ d.config.trouble_window }}. Ranked by how weak, how much the lesson weighs, and how recent.</p>
+    {% include "_weak.html" %}
+  </div>
+</section>
+{% endblock %}
