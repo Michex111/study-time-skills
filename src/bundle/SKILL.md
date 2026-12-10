@@ -1,6 +1,6 @@
 ---
 name: study-time
-description: Study toolkit for a course with a planner, breakdown, summaries, quizzes, tests, question answering and harder practice. Use when studying a course from lecture notes and choosing a tool with a hash tag such as #test-me or #summarise.
+description: Study toolkit for a course with a planner, breakdown, summaries, quizzes, tests, question answering, harder practice and a progress dashboard. Use when studying a course from lecture notes and choosing a tool with a hash tag such as #test-me, #summarise or #progress.
 ---
 
 # study-time
@@ -20,6 +20,7 @@ One skill that holds the whole **Study Time** bundle. The user picks a sub-skill
 | `#test-me` | `test-me.md` | practice test, 20 questions by default |
 | `#answer` | `answer.md` | answers a question the user provides |
 | `#hone-skills` | `hone-skills.md` | 10 harder questions beyond the lecture level |
+| `#progress` | `progress.md` | dashboard of activity and scores, weak points, history, course status, reviews due, flashcard export |
 
 Shared files used by the sub-skills: `formatting.md`, `memory-contract.md`, `question-delivery.md`, `memory-schema.md`, `balance-scoring.md`, `research-protocol.md`, `approved-sources.md`.
 
@@ -33,6 +34,8 @@ Shared files used by the sub-skills: `formatting.md`, `memory-contract.md`, `que
 6. Format everything the user reads as `formatting.md` says.
 7. study-planner comes first. Every other sub-skill passes its gate (G1 to G5) and runs `study-planner.md` when the Study Time Memory is missing, stale or incomplete. If there are no course materials and no memory, the sub-skill stops and asks for them.
 8. When suggesting next steps to the user, show sub-skills as tags, for example `#quiz-me lecture 5`.
+9. One course per chat. If the request is about a different course than the one this chat already uses, send STOP-S from `memory-contract.md` section 3 and end.
+10. When the Study Time tools are connected (Claude Code or Claude Desktop with the plugin), the sub-skill files say where to use them (`memory-contract.md` section 9). Without them every sub-skill works as written.
 
 ## Flowchart
 
@@ -63,7 +66,7 @@ A tag is `#` followed by a name, with or without the hyphen (`#test-me`, `#testm
 
 ### R2 Does the tag match a sub-skill?
 
-Match against the nine tags in the table. Accept obvious spellings: `#summarize` is `#summarise`, `#planner` is `#study-planner`, `#quiz` is `#quiz-me`, `#test` is `#test-me`. If nothing matches, go to MENU.
+Match against the ten tags in the table. Accept obvious spellings: `#summarize` is `#summarise`, `#planner` is `#study-planner`, `#quiz` is `#quiz-me`, `#test` is `#test-me`, `#dashboard` and `#stats` are `#progress`. If nothing matches, go to MENU.
 
 ### R3 Does the request clearly fit one sub-skill?
 
@@ -71,7 +74,7 @@ With no tag, choose a sub-skill only when the request names its job plainly ("te
 
 ### MENU
 
-> Which Study Time tool do you want? `#study-planner`, `#lesson-summary`, `#breakdown`, `#summarise`, `#course-summary`, `#quiz-me`, `#test-me`, `#answer` or `#hone-skills`. If this is a new course, start with `#study-planner`.
+> Which Study Time tool do you want? `#study-planner`, `#lesson-summary`, `#breakdown`, `#summarise`, `#course-summary`, `#quiz-me`, `#test-me`, `#answer`, `#hone-skills` or `#progress`. If this is a new course, start with `#study-planner`.
 
 Then end and wait.
 

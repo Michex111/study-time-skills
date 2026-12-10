@@ -38,6 +38,10 @@
       "formatting.md",
       "memory-contract.md",
       "question-delivery.md"
+    ],
+    "progress": [
+      "formatting.md",
+      "memory-contract.md"
     ]
   },
   "plugin_files": {

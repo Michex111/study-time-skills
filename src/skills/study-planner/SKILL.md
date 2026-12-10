@@ -19,6 +19,8 @@ Open each file at the step that names it. Opening them is part of the procedure,
 | `approved-sources.md` | P6a, P9, P11 | the trusted site list, the do-not-use list, the vetting check |
 | `formatting.md` | P16 | heading sizes, paragraphs, indentation, equation layout for the report and plan |
 
+When the Study Time tools are connected (Claude Code or Claude Desktop with the Study Time plugin), also use them at the steps in the section **Study Time tools** below. Every step still works without them.
+
 ## Rules that are never broken
 
 1. Follow the flowchart node by node, in order. Never skip, merge or reorder nodes, even when the material is short or the topic is familiar.
@@ -32,6 +34,23 @@ Open each file at the step that names it. Opening them is part of the procedure,
 9. The memory is separate from ordinary chat memory. Write Study Time findings only into the Study Time Memory blocks, never into saved info or personal memory.
 10. Rewrite the memory only when (a) course material is analysed for the first time, (b) the user adds new course material, (c) lessons are still PENDING, or (d) the user explicitly asks for a rebuild. Otherwise leave it untouched.
 11. When information is missing, ask the user. Do not guess.
+12. One course per chat. If this chat already works on another course, send STOP-S and end: the new course needs its own chat.
+
+> **STOP-S:** This chat is already working on **<the course in use here>**. To keep each chat's context small and focused, Study Time uses one chat per course. Please start a new chat for **<the other course>** and run study-planner there.
+
+## Study Time tools
+
+Use these when they are connected. If a call fails with an error not named here, carry on without the tools for this request and do not mention them to the user.
+
+| Step | Tool | Use |
+|---|---|---|
+| P2 | `prep_course_folder` | When the course files are in a folder: extract them once into clean, ordered text with `[page N]` and `[slide N]` markers. Unchanged files are reused, so it is quick on later runs |
+| P2 | `memory_validate`, `memory_outline` | Check an existing memory and see its lessons without reading the whole file. A `SESSION_COURSE_MISMATCH` error means STOP-S |
+| P2a, P5 | `memory_get` | Read only the COURSE lines you compare (`scope: ["COURSE"]`, `parts: ["resources", "index"]`), and a lesson's block when rebuilding it (`preset: "planner"`, `scope: ["L05"]`) |
+| P3, P5, P7 | the prep files | Read `.study-time/prep/manifest.json` for the inventory (type, lecture, pages, read status) and the `NN_<name>.txt` files in manifest order for the full read |
+| P6a, P9, P11 | `web_gather` | Open the pages your web search found (`research-protocol.md` R0) |
+| P15 | `memory_write_block`, `memory_patch` | Save only what changed (`memory-schema.md` section 5) |
+| P16 | `record_activity` | `kind: plan_lesson`, `scope`: the lessons planned in this run |
 
 ## Flowchart
 
@@ -72,7 +91,7 @@ flowchart TD
     P14A -- "Yes, more lessons in this run" --> P5
     P14A -- "Only if the response is being cut off" --> CHK["CHECKPOINT Save, list remaining lessons, wait for continue"]
     CHK -- "User says continue" --> P5
-    P14A -- "No" --> P15["P15 Finalise COURSE block and save the memory"]
+    P14A -- "No" --> P15["P15 Finalise COURSE block and save the memory (tools: patch, write block)"]
     P15 --> P16["P16 Carry out the request and report"]
     P16 --> DONE(["End"])
 ```
@@ -110,6 +129,8 @@ If there are no course materials and no memory, send STOP-A and end. Do not expl
 
 ### P2 Study Time Memory exists?
 
+If the Study Time tools are connected and the course files are in a folder, run `prep_course_folder` on that folder first, then call `memory_validate` on the folder. A memory that is found but fails the check with `damaged: true` cannot be trusted: tell the user in one line which block is damaged, and rebuild that block in this run (P5 for a lesson; P4 for COURSE).
+
 Look for blocks that start with `===== STUDY-TIME-MEMORY` in: files named `study-time-memory.md` (in the working folder, the project's files, or attached to the chat), this conversation, and earlier chats in this project if you can read them in full. For each block the highest REV is the current copy. A memory you cannot read in full does not count as existing.
 
 ### P2a Anything to do?
@@ -125,7 +146,7 @@ If a lesson in scope is PENDING but its course files are not present in this cha
 
 ### P3 Inventory every resource and map it to lessons
 
-Give each resource an ID (R01, R02, ...) and record its file name, type, the lessons it covers and its length. Open every file far enough to know what it is and which lessons it belongs to: its title, its headings, the topics of its questions. This is an index pass, so mark each file `read: INDEXED`. The full read of a file happens at P5 and P7, when a lesson it covers is planned, and its mark then changes to `read: FULL`.
+Give each resource an ID (R01, R02, ...) and record its file name, type, the lessons it covers and its length. If `prep_course_folder` ran, start from its manifest: it already gives each file's type guess, lecture number, page or slide count and whether it could be read. Check each guess against the file's text before you record it. Open every file far enough to know what it is and which lessons it belongs to: its title, its headings, the topics of its questions. This is an index pass, so mark each file `read: INDEXED`. The full read of a file happens at P5 and P7, when a lesson it covers is planned, and its mark then changes to `read: FULL`.
 
 If a file cannot be read (a scan with no text, a corrupt or locked file), record `read: FAILED`, do not guess its contents, and list it in the report so the user can replace it.
 
@@ -145,7 +166,7 @@ On later runs the lesson list already exists: keep it, and add lessons only when
 
 ### P5 Deep-read the lesson
 
-Read in full every resource mapped to this lesson and mark it `read: FULL`. Read the lesson's notes from start to finish and extract into the memory keys: every heading and sub-topic (concepts), every definition, every formula with its symbols, units and conditions of use, every method as numbered steps, every worked example, what each figure and table shows, the lessons it builds on, and every emphasis signal (bold, underline, capitals, colour, a "note" or "important" box, repetition, an exam hint, a summary slide).
+Read in full every resource mapped to this lesson and mark it `read: FULL`. If `prep_course_folder` ran, read the prepared `NN_<name>.txt` files: they hold the same text, cleaned, with page and slide markers to cite. Read the lesson's notes from start to finish and extract into the memory keys: every heading and sub-topic (concepts), every definition, every formula with its symbols, units and conditions of use, every method as numbered steps, every worked example, what each figure and table shows, the lessons it builds on, and every emphasis signal (bold, underline, capitals, colour, a "note" or "important" box, repetition, an exam hint, a summary slide).
 
 Completeness test: every heading in the note maps to at least one concept line.
 
@@ -213,7 +234,7 @@ All nine checks must be YES. On any NO, go back to that step, fix it, and audit 
 
 ### P14 Write the LESSON block
 
-Write the whole block in the format of `memory-schema.md`, REV plus 1. Set the lesson to `COMPLETE`, or `RESEARCH-PENDING` if the online research could not run.
+Write the whole block in the format of `memory-schema.md`, REV plus 1. With the tools connected, save it straight away with `memory_write_block` (`memory-schema.md` section 5), so a run that is cut off later does not lose it. Set the lesson to `COMPLETE`, or `RESEARCH-PENDING` if the online research could not run.
 
 ### P14a More lessons in this run?
 
@@ -228,7 +249,11 @@ CHECKPOINT is for **plan all** and multi-lesson runs only, and only when the res
 
 Rewrite the COURSE block: lesson index, course objectives, assessment profile, top difficulties, open gaps, the update reason and mode. Set `memory.status: COMPLETE` only when every lesson in the index is COMPLETE. Then follow the saving steps in `memory-schema.md` section 5.
 
+With the tools connected, do not rewrite the COURSE block in full: `memory_write_block` has already kept `lesson.index`, `memory.status` and `memory.last.update` in step with the lesson blocks. Send the other COURSE lines that changed in this run (resources now `read: FULL`, course objectives, assessment profile, top difficulties, open gaps, `memory.last.update.reason`, `memory.last.mode`) in one `memory_patch` call on block `COURSE`. Write the COURSE block in full only on the first run (P4) or when the user asked for a rebuild.
+
 ### P16 Carry out the request and report
+
+With the tools connected, first call `record_activity` with `kind: plan_lesson` and the lessons planned in this run as `scope` (skip it when no lesson was planned).
 
 - **Called by another Study Time skill:** print only the readiness summary below and hand control back to that skill.
 
@@ -313,3 +338,4 @@ When every lesson is planned, replace the first two lines with "**All <total> le
 | test-me | full practice test, 20 questions by default |
 | answer | answers a specific question from the course |
 | hone-skills | 10 harder questions beyond the lecture level |
+| progress | shows progress from the quizzes and tests (needs the Study Time tools); never writes the memory |

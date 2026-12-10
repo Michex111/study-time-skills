@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "study-time": {
+      "command": "uvx",
+      "args": [
+        "--find-links",
+        "https://github.com/Michex111/study-time-skills/releases/expanded_assets/v0.2.0",
+        "--from",
+        "study-time-tools==0.2.0",
+        "study-time",
+        "mcp"
+      ]
+    }
+  }
+}

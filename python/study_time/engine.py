@@ -462,7 +462,9 @@ class Engine:
     def build_dashboard(self, out: str | None = None) -> dict[str, Any]:
         from .dashboard.render import build_site
 
-        files = build_site(self.dashboard_data(), paths.site_dir(out))
+        data = self.dashboard_data()
+        files = build_site(data, paths.site_dir(out))
+        files["summary"] = _dashboard_summary(data)
         try:
             _j(self.core.record_activity, json.dumps({"kind": "dashboard", "scope": []}), session_id=self.session_id)
         except ToolError:
@@ -520,6 +522,28 @@ class Engine:
             }
             _j(self.core.record_activity, json.dumps(payload), session_id=self.session_id)
         return {"ok": True, **res}
+
+
+def _dashboard_summary(d: dict[str, Any]) -> dict[str, Any]:
+    """The few numbers a reply needs, so the model does not have to open the page."""
+    t, s = d.get("totals", {}), d.get("streaks", {})
+    rated = [c for c in d.get("courses", []) if c.get("mastery") is not None]
+    weakest = min(rated, key=lambda c: c["mastery"]) if rated else None
+    wps = d.get("weak_points", [])
+    return {
+        "streak": {"current": s.get("current", 0), "longest": s.get("longest", 0)},
+        "totals": {
+            k: t.get(k)
+            for k in ("quizzes", "tests", "hone_sessions", "questions_answered", "average_percent", "summaries")
+        },
+        "weakest_course": (
+            {"title": weakest["summary"]["title"], "mastery": weakest["mastery"]}
+            if weakest
+            else "not enough quiz data yet"
+        ),
+        "top_weak_point": _weak_line(wps[0]) if wps else None,
+        "due_today": len(d.get("due", [])),
+    }
 
 
 def _weak_line(w: dict[str, Any]) -> str:

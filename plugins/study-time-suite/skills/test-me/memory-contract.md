@@ -20,10 +20,12 @@ Rules for readers:
 3. **In full or not at all.** A memory you cannot read in full is not a memory. Never rebuild memory content from recollection or from the raw course files. If it is missing, the gate sends you to study-planner.
 4. **No codes in the reader's text.** Use the memory's content, and say where it comes from in words ("Lesson 5, the slope formula"). Never print item codes such as `L05.T2` in text the user reads. Codes may appear only in the Flow line.
 5. **Nothing invented.** If the memory does not contain something, say so. Do not fill the space from general knowledge unless the skill's own steps allow outside material, and then label it as outside the course materials.
+6. **One course per chat.** A chat works on one course only. If the user asks about a different course than the one this chat is already using, send STOP-S and end. Do not load a second course's memory into this chat.
+7. **History is stored by the tools in the Study Time database, never in the memory file.** Quiz, test and hone-skills results, and the record of which skills were run, go to the database through `record_attempt` and `record_activity` (section 9). Without the tools they stay in the chat. The memory stays read-only.
 
 ## 2. Where to look (G1)
 
-Look in this order and stop at the first place that has the blocks:
+If the Study Time tools are connected, follow section 9 for G1 and for reading the memory. Otherwise, or if a tool call fails, look in this order and stop at the first place that has the blocks:
 
 1. A file whose name starts with `study-time-memory`: in the working folder, in the project's files, or attached to the chat.
 2. Blocks printed earlier in this conversation.
@@ -35,7 +37,7 @@ Every Study Time skill passes this gate before doing its own work.
 
 | Node | Question or action | Outcome |
 |---|---|---|
-| G1 | Is a Study Time Memory found (section 2)? | Yes: go to G4. No: go to G2. |
+| G1 | Is a Study Time Memory found (section 2), and, when the tools are connected, does `memory_validate` pass (section 9)? | Yes: go to G4. No memory: go to G2. A memory that fails the check (`valid: false` or `damaged: true`): send STOP-P with its rule lines and end. |
 | G2 | Are course materials present (lecture notes, slides, assignments, practice questions, past papers, syllabus) as attached files, files in the working folder or project, or pasted text? | No: send STOP-R and end. Yes: go to G3. |
 | G3 | Run the **study-planner** skill with this skill's brief (section 5). Follow study-planner's own instructions in full. Wait until it has written the memory and handed control back. | Then go to G4. If study-planner cannot be used, send STOP-P and end. |
 | G4 | Is the memory fresh? Compare the `resource.*` lines in the COURSE block with the course materials present now. | Any course material not listed: go to G3 (study-planner will update). All listed, or only the memory is present with no course files: go to G5. |
@@ -53,11 +55,17 @@ study-planner plans one lesson per run. The course does not have to be fully pla
 
 > **STOP-L:** That lesson isn't in this course. The lessons I have are: <list `lesson.index` as "Lesson 5: title">. Which one do you want?
 
+> **STOP-S:** This chat is already working on **<the course in use here>**. To keep each chat's context small and focused, Study Time uses one chat per course. Please start a new chat for **<the other course>** and ask there. You can keep using this chat for <the course in use here>.
+
+When STOP-P is sent because the memory check failed, add one line naming what is wrong in words, for example "Lesson 5's block is incomplete (it has no END line)", then ask the user to run study-planner on that lesson.
+
 > **STOP-C:** A course summary needs the whole course planned. Planned so far: <COMPLETE lessons>. Still to plan: <PENDING lessons>. Reply **plan all** and I will plan the remaining lessons, then start the course summary. For a lesson that is already planned, you can use lesson-summary now.
 
 ## 4. Loading what you need
 
 After the gate, load the COURSE block and the lesson blocks in scope. Read every line of those blocks, not a sample.
+
+With the tools connected, load them with `memory_get` and this skill's preset (section 9) instead of reading the whole file. Everything the preset returns is complete for its parts: read every line it returns.
 
 ## 5. The brief passed to study-planner at G3
 
@@ -123,3 +131,57 @@ End every response from a Study Time skill with:
 
 1. **Next:** two or three other Study Time skills that fit what just happened, each with a few words on why. Show the names with the shortcut symbol the user has been using (`/`, `@` or `#`).
 2. **Flow:** one short line listing the nodes passed and the decision taken at each decision node, for example `Flow: G1 found, G4 fresh, G5 ready, T1 20 MCQ, T3 pass, T4 chat`.
+
+## 9. Study Time tools (when connected)
+
+In Claude Code and Claude Desktop the Study Time tools may be connected (tool names such as `memory_validate`, `memory_get`, `record_attempt`). When they are, use them at the steps below. They read only what a step needs, so they save context, and they keep the quiz and test history. When they are not connected, or a call fails with anything other than the errors named here, carry on exactly as sections 2 to 8 say, without telling the user about the tools.
+
+### Steps and tools
+
+| Step | Tool | What to pass |
+|---|---|---|
+| G1 | `memory_validate` | `memory_path`: the `study-time-memory.md` found in the course folder, or the folder itself |
+| G4, G5 | `memory_outline` | nothing (the chat's course) or `memory_path`. It lists every lesson with status, verdict, priority and bank size in about 100 tokens |
+| Loading (section 4) | `memory_get` | `preset` for this skill (table below), `scope` the lesson IDs in scope |
+| One item | `memory_get` | `scope: ["L05.T1", "L05.P2"]` |
+| A question to map to lessons | `memory_search` | the user's question as `query` |
+| Blueprint of quiz-me, test-me, hone-skills | `get_weak_points` | `scope` the lessons in scope |
+| Marking of quiz-me, test-me, hone-skills | `record_attempt` | every question's result (section 9.3) |
+| Delivery of the other skills | `record_activity` | `kind` and `scope` (section 9.3) |
+
+| Skill | `memory_get` preset |
+|---|---|
+| quiz-me | `quiz` |
+| test-me | `test` |
+| hone-skills | `hone` |
+| lesson-summary, summarise | `summary` |
+| course-summary | `course-summary`, one lecture per call (`scope: ["L05"]`) |
+| breakdown | `breakdown` |
+| answer | `answer`, for the lessons `memory_search` points to |
+
+### 9.1 Reading with few tokens
+
+1. Start with `memory_outline`. Then ask `memory_get` for the preset, or for exact `parts` (for example `["objectives", "tricky", "questions"]`) when a step needs less.
+2. Add `omit_fields: ["url", "evidence", "basis", "source"]` when the step does not cite sources. Keep them when it does (for example the "From outside your notes" sections).
+3. Use `brief: true` when only item titles are needed (a course map, a list of topics).
+4. Parts listed in `unchanged` were already sent earlier in this chat with exactly the same content. Use the copy you already have. Only if it is no longer in view (for example after the chat was compacted), call again with `refresh: true`.
+5. If a reply has `next_offset`, call again with that `offset` to get the rest before you write anything from it.
+6. `pending_lessons` lists lessons in scope that are not planned yet. Treat them as PENDING at G5.
+
+### 9.2 Errors
+
+| Error code | What to do |
+|---|---|
+| `SESSION_COURSE_MISMATCH` | send STOP-S and end |
+| `MEMORY_DAMAGED`, or `memory_validate` returns `damaged: true` | send STOP-P with one line saying what is wrong, and end |
+| `COURSE_REQUIRED` | the tools hold several courses and this chat has not used one yet: pass `memory_path` for the course folder the user means, or ask which course |
+| any other error | ignore the tools for this request and follow sections 2 to 8 |
+
+### 9.3 Recording history
+
+Record after the work is delivered, once per request. Never record into the memory file.
+
+- **quiz-me, test-me, hone-skills:** after marking, call `record_attempt` with `kind` (`quiz`, `test` or `hone`), `format`, `channel` (`quiz_window` or `chat`), `scope`, and one item per question: `question_ref` (the bank ID such as `L05.P1`, or leave it out and pass `question_text` for a new question), `lesson_id`, `objectives` (such as `["O2"]`), `trouble_items` (the tricky, forgettable or difficult IDs the question tested), `correct` for MCQ and SHORT answers or `marks_awarded` and `marks_total` for marked theory, `error_type` for a wrong answer (for example `sign error`, `wrong formula`, `trap: L05.T1`), and for hone-skills `technique`. Then use the reply's `changes` and `weak_points` in **What to do next**: say in words which weak points are new, which improved and which are resolved. Do not record anything if the user only asked for the answers without attempting.
+- **lesson-summary, summarise, course-summary, breakdown, answer:** call `record_activity` with `kind` (`lesson_summary`, `summarise`, `course_summary`, `breakdown` or `answer`) and `scope` (the lesson IDs covered).
+- If a recording call fails, finish the reply normally. The history is a convenience, not part of the answer.
+

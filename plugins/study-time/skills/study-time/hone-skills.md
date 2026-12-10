@@ -8,7 +8,7 @@ Part of the **Study Time** bundle. Sets **10 harder questions** that take the us
 |---|---|---|
 | `memory-contract.md` | G1 | where the memory is, the gate, the key reference, the depth levels, the fixed STOP messages |
 | `formatting.md` | every step that writes text for the user | heading sizes, paragraphs, indentation, equation layout, call-outs |
-| `question-delivery.md` | H3, H5, H6, H7 | question format, quiz window or chat, question-writing rules, marking |
+| `question-delivery.md` | H1, H3, H5, H6, H7 | weak points, question format, quiz window or chat, question-writing rules, marking |
 
 ## Rules that are never broken
 
@@ -51,7 +51,7 @@ flowchart TD
     H4 -- "Yes" --> H5{"H5 Quiz window usable for this format?"}
     H5 -- "Yes" --> H6A["H6a Deliver in the quiz window"]
     H5 -- "No" --> H6B["H6b Deliver in chat, numbered"]
-    H6A --> H7["H7 Mark, give worked solutions, suggest next skills"]
+    H6A --> H7["H7 Mark, record the attempt, give worked solutions, suggest next skills"]
     H6B --> H7
     H7 --> DONE(["End"])
 ```
@@ -66,7 +66,7 @@ flowchart TD
 
 ### G1 to G5 The gate
 
-Open `memory-contract.md`. Section 2 says where the memory can be, section 3 gives the gate in full, and section 6 explains the keys. The gate in short:
+Open `memory-contract.md`. Section 2 says where the memory can be, section 3 gives the gate in full, section 6 explains the keys, and section 9 says how to use the Study Time tools when they are connected: `memory_validate` at G1, `memory_outline` at G4 and G5, and `memory_get` with the `hone` preset to load the memory. If the user asks about a different course than the one this chat already uses, send STOP-S (`memory-contract.md` section 3) and end. The gate in short:
 
 | Node | Question or action | If yes | If no |
 |---|---|---|---|
@@ -97,7 +97,7 @@ Run every step of the study-planner flowchart with no steps skipped. When the me
 
 ### H1 Set the baseline and the stretch target
 
-For each lesson in scope read `target.depth`, `score.question.depth.max`, the `prerequisites`, and the `difficult` and `tricky` items.
+For each lesson in scope read `target.depth`, `score.question.depth.max`, the `prerequisites`, and the `difficult` and `tricky` items. If the Study Time tools are connected, also follow `question-delivery.md` section 7: at least 30% of the stretch questions build on the weak points in scope.
 
 - **Baseline** = the lesson's `target.depth`.
 - **Stretch depth** = baseline plus 1, up to level 6. Where the baseline is already 6, keep level 6 and raise the complexity with the stretch techniques instead.
@@ -164,7 +164,7 @@ Follow `question-delivery.md` section 4. Show each question's tag and lessons, f
 
 ### H7 Mark and give worked solutions
 
-Follow `question-delivery.md` section 6, and give the full worked solution for every question, right or wrong. Group the results by technique so the user sees which kind of stretch they handle and which they do not. In **What to do next**, choose from: `/answer` to go deeper on one solution, `/summarise <lesson>` when a wrong answer traces back to a gap at the lecture level, `/test-me` to confirm the basics are secure, and `/hone-skills` again for a fresh set.
+Follow `question-delivery.md` section 6, and give the full worked solution for every question, right or wrong. With the tools connected, store the result with `record_attempt` (`memory-contract.md` section 9.3, `kind: hone`, with each question's `technique`). Group the results by technique so the user sees which kind of stretch they handle and which they do not. In **What to do next**, choose from: `/answer` to go deeper on one solution, `/summarise <lesson>` when a wrong answer traces back to a gap at the lecture level, `/test-me` to confirm the basics are secure, and `/hone-skills` again for a fresh set.
 
 ## Common mistakes
 
@@ -187,5 +187,6 @@ Follow `question-delivery.md` section 6, and give the full worked solution for e
 | course-summary | a detailed study guide with questions and answers |
 | breakdown | a syllabus-style map of the course |
 | answer | an explanation of any single question |
+| progress | your dashboard, weak points, quiz and test history, flashcards |
 
 End the response with the **Next** and **Flow** lines described in `memory-contract.md` section 8.

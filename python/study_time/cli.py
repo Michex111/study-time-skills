@@ -109,6 +109,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--refresh", action="store_true")
     s.add_argument("--section", type=int)
     sub.add_parser("rules", help="list the memory checker's rules")
+    sub.add_parser("config", help="show where the config, database and pages live, and the settings in force")
     sub.add_parser("mcp", help="run the MCP server over stdio")
     return p
 
@@ -119,6 +120,16 @@ def run(args: argparse.Namespace) -> Any:
 
         serve_mcp()
         return None
+    if args.cmd == "config":
+        from . import paths
+
+        return {
+            "config_file": str(paths.config_path()),
+            "config_file_exists": paths.config_path().exists(),
+            "database": str(paths.db_path(args.db)),
+            "pages": str(paths.site_dir()),
+            "settings": paths.load_config(),
+        }
     if args.cmd == "rules":
         from . import _core
 
