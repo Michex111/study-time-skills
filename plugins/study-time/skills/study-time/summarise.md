@@ -48,7 +48,7 @@ flowchart TD
     S3 -- "Yes" --> S4{"S4 Every tricky, forgettable, difficult and emphasised item included?"}
     S4 -- "No" --> S4A["S4a Add the missing items"]
     S4A --> S4
-    S4 -- "Yes" --> S5["S5 Deliver with the coverage line"]
+    S4 -- "Yes" --> S5["S5 Deliver with the coverage line, record the activity"]
     S5 --> DONE(["End"])
 ```
 
@@ -60,7 +60,7 @@ Scope is the lesson or lessons the user named (`memory-contract.md` section 7). 
 
 ### G1 to G5 The gate
 
-Open `memory-contract.md`. Section 2 says where the memory can be, section 3 gives the gate in full, and section 6 explains the keys. The gate in short:
+Open `memory-contract.md`. Section 2 says where the memory can be, section 3 gives the gate in full, section 6 explains the keys, and section 9 says how to use the Study Time tools when they are connected: `memory_validate` at G1, `memory_outline` at G4 and G5, and `memory_get` with the `summary` preset to load the memory. If the user asks about a different course than the one this chat already uses, send STOP-S (`memory-contract.md` section 3) and end. The gate in short:
 
 | Node | Question or action | If yes | If no |
 |---|---|---|---|
@@ -155,6 +155,8 @@ Coverage: prepares you for <x> of <x> questions in the bank (<lesson IDs>). Trou
 
 If any question could not be covered because the memory itself has an OPEN gap, say which question and which gap.
 
+With the Study Time tools connected, call `record_activity` with `kind: summarise` and the lessons covered (`memory-contract.md` section 9.3).
+
 ## Common mistakes
 
 - Summarising the raw lecture file instead of working from the memory.
@@ -177,5 +179,6 @@ If any question could not be covered because the memory itself has an OPEN gap, 
 | test-me | a full practice test, 20 questions by default |
 | answer | an explanation of any single question |
 | hone-skills | 10 harder questions beyond the lecture level |
+| progress | your dashboard, weak points, quiz and test history, flashcards |
 
 End the response with the **Next** and **Flow** lines described in `memory-contract.md` section 8.

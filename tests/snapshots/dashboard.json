@@ -1,0 +1,32 @@
+{
+  "totals": {
+    "streak-current": "3",
+    "quizzes": "5",
+    "tests": "1",
+    "questions": "18",
+    "average": "68%"
+  },
+  "cards": [
+    "Introductory Probability STAT 1010 Planned 2 of 3 Mastery 78% Open gaps 1 Last activity 2026-12-01",
+    "Linear Algebra I MATH 1200 Planned 2 of 3 Mastery – Open gaps 1 Last activity 2026-11-27",
+    "Introductory Probability STAT 1010 Planned 2 of 3 Mastery 78% Open gaps 1 Last activity 2026-12-01",
+    "Linear Algebra I MATH 1200 Planned 2 of 3 Mastery – Open gaps 1 Last activity 2026-11-27"
+  ],
+  "feed": [
+    "Requested lesson summary: Lesson 2",
+    "Requested lesson summary: Lesson 2",
+    "Took quiz on Lesson 1: 2/2 (100%)",
+    "Requested lesson summary: Lesson 2",
+    "Took practice test on lessons 1 to 2: 6/8 (75%)",
+    "Took quiz on Lesson 2: 9/13 (69.2%)",
+    "Planned Lesson 2",
+    "Took quiz on Lesson 1: 2/3 (66.7%)",
+    "Took quiz on Lesson 2: 7/15 (46.7%)",
+    "Took quiz on Lesson 1: 2/4 (50%)"
+  ],
+  "weak": "Weak point Lesson Mastery Answers Trend Next step objective Apply Bayes' rule to update a probability Conditional probability Introductory Probability 46% 4 ↑ improving /quiz-me lesson 2 tricky Ordered versus unordered selections Counting and sample spaces Introductory Probability 40% 5 ↑ improving /quiz-me lesson 1 tricky Confusing P(A|B) with P(B|A) Conditional probability Introductory Probability 65% 4 ↓ declining /quiz-me lesson 2",
+  "due": "forgettable Total probability in the denominator of Bayes' rule · Introductory Probability, Lesson 2 · 17 days overdue /quiz-me lesson 2 forgettable 0! equals 1 · Introductory Probability, Lesson 1 · 12 days overdue /quiz-me lesson 1 tricky Confusing P(A|B) with P(B|A) · Introductory Probability, Lesson 2 · 5 days overdue /quiz-me lesson 2 objective Apply Bayes' rule to update a probability · Introductory Probability, Lesson 2 · 5 days overdue /quiz-me lesson 2 objective Count arrangements with permutations and combinations · Linear Algebra I, Lesson 1 · 3 days overdue /quiz-me lesson 1 tricky Ordered versus unordered selections · Linear Algebra I, Lesson 1 · 3 days overdue /quiz-me lesson 1 objective Apply Bayes' rule to update a probability · Linear Algebra I, Lesson 2 · 3 days overdue /quiz-me lesson 2",
+  "lessons": "Lesson Title Status Balance verdict Priority Bank Mastery Last practised Lesson 1 Counting and sample spaces ✓ Planned ✓ Balanced note: sufficient Med balanced lesson with one researched trap 5 83% 2026-11-30 Lesson 2 Conditional probability ✓ Planned ✓ Balanced after supplement note: thin High unbalanced note and one open gap 5 73% 2026-11-25 Lesson 3 Random variables ○ Not planned – – – – –",
+  "gaps": "! Lesson 2 No practice on tree diagrams",
+  "resources": "File Type Covers Read Week1_Counting.pdf lecture note L01 ✓ Full Week2_Conditional.pdf lecture note L02 ✓ Full ProblemSet1.pdf assignment L01, L02 ✓ Full Week3_RandomVariables.pdf lecture note L03 ○ Indexed"
+}

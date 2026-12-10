@@ -46,7 +46,7 @@ flowchart TD
     A2 -- "OUTSIDE" --> A5["A5 Say it is outside the course, give a short labelled answer"]
     A4 --> A6{"A6 Verification: all checks pass?"}
     A6 -- "No" --> A4
-    A6 -- "Yes" --> A7["A7 Deliver with sources and next skills"]
+    A6 -- "Yes" --> A7["A7 Deliver with sources and next skills, record the activity"]
     A5 --> A7
     A7 --> DONE(["End"])
 ```
@@ -63,7 +63,7 @@ If the wording could mean two different things, ask one clarifying question befo
 
 ### G1 to G4 The gate
 
-Open `memory-contract.md`. Section 2 says where the memory can be, section 3 gives the gate in full, and section 6 explains the keys. The gate in short:
+Open `memory-contract.md`. Section 2 says where the memory can be, section 3 gives the gate in full, section 6 explains the keys, and section 9 says how to use the Study Time tools when they are connected: `memory_validate` at G1, `memory_outline` at G4 and G5, and `memory_get` with the `answer` preset to load the memory for the lessons the question maps to. If the user asks about a different course than the one this chat already uses, send STOP-S (`memory-contract.md` section 3) and end. The gate in short:
 
 | Node | Question or action | If yes | If no |
 |---|---|---|---|
@@ -89,7 +89,7 @@ Run every step of the study-planner flowchart with no steps skipped. When the me
 
 ### A1 Map the question
 
-Read the COURSE block and find where the question belongs:
+Read the COURSE block and find where the question belongs. With the Study Time tools connected, call `memory_search` with the question first: its hits name the lessons and items to load with `memory_get`, so only those lessons are read.
 
 1. If it is one of the user's own questions, find its `question.P` line.
 2. Otherwise match its topic, terms and command verb to lesson titles, objectives and concepts.
@@ -110,7 +110,7 @@ If any mapped lesson is PENDING, go to G3 naming those lessons. If no lesson mat
 
 ### A3 Research the missing part (RELATED only)
 
-Find only what is missing. Search open courseware, open textbooks and official or professional sources first, and never homework-answer banks or document-upload sites. Open the page before using it. Keep the result separate, labelled "outside your course materials", with the page title and URL.
+Find only what is missing. Search open courseware, open textbooks and official or professional sources first, and never homework-answer banks or document-upload sites. Open the page before using it. With the Study Time tools connected, read the pages you found with `web_gather` (pass the URLs and a few keywords from the question): it returns only the relevant sections, refuses sites on the do-not-use list, and gives the page title and URL. Keep the result separate, labelled "outside your course materials", with the page title and URL.
 
 ### A4 Compose the answer
 
@@ -149,7 +149,7 @@ All must be YES, otherwise return to A4:
 
 ### A7 Deliver
 
-Print the answer. In **Next**, offer what fits: `/quiz-me <lesson>` to practise this lesson, `/summarise <lesson>` to revise it, `/test-me` for a broader check, or `/hone-skills` if the user handled a hard question easily.
+Print the answer. With the Study Time tools connected, call `record_activity` with `kind: answer` and the mapped lessons (`memory-contract.md` section 9.3). In **Next**, offer what fits: `/quiz-me <lesson>` to practise this lesson, `/summarise <lesson>` to revise it, `/test-me` for a broader check, or `/hone-skills` if the user handled a hard question easily.
 
 ## Common mistakes
 
@@ -173,5 +173,6 @@ Print the answer. In **Next**, offer what fits: `/quiz-me <lesson>` to practise 
 | test-me | a full practice test, 20 questions by default |
 | breakdown | a syllabus-style map of the course |
 | hone-skills | 10 harder questions beyond the lecture level |
+| progress | your dashboard, weak points, quiz and test history, flashcards |
 
 End the response with the **Next** and **Flow** lines described in `memory-contract.md` section 8.

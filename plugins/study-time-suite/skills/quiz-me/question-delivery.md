@@ -1,6 +1,6 @@
 # Question delivery
 
-Shared by test-me, quiz-me and hone-skills. It decides the question format, where the questions are shown, and how they are marked. Open it at the delivery step every time.
+Shared by test-me, quiz-me and hone-skills. It decides the question format, where the questions are shown, how weak points shape the questions, and how they are marked. Open it at the delivery step every time.
 
 ## 1. Choose the format (F1)
 
@@ -106,6 +106,16 @@ Score: <x> / <total> (<percent>%)
 <two or three Study Time skills, for example /summarise L05, /quiz-me L05, /hone-skills>
 ```
 
-4. Do not write the results into the Study Time Memory. They stay in the chat.
+4. Do not write the results into the Study Time Memory. If the Study Time tools are connected, store them with `record_attempt` (`memory-contract.md` section 9.3), which keeps them in the Study Time database; then add to **What to do next** one line on how the weak points changed, in words (for example "New weak point: Bayes' rule. Improved: ordered versus unordered selections."). Without the tools the results stay in the chat.
 
 If the user wants the answers without attempting ("show answers"), print the full answer key with reasons, and skip the score.
+
+## 7. Aiming at weak points (blueprint step)
+
+If the Study Time tools are connected, call `get_weak_points` with the lessons in scope before planning the questions (Q2, T1 or H1).
+
+1. If it returns weak points, aim at least 30% of the questions (rounded up) at the top ones: the objective itself, or the trap or easy-to-forget item, as each entry says. The rest of the plan's rules still hold (coverage, depth, style).
+2. Tell the user in one line, in words, before the questions: "4 of 10 questions aim at your weak points: Bayes' rule and ordered versus unordered selections."
+3. If it returns none, or the tools are not connected, plan as usual and say nothing about weak points.
+4. In the answer key, note for each question the objective and the trouble items it tests, so marking can record them (section 6).
+

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{% block title %}Study Time{% endblock %}</title>
+<style>{{ css | safe }}</style>
+</head>
+<body class="viz-root" data-page="{{ page }}" data-root="{{ root }}"{% if live %} data-live="1"{% endif %}>
+<header class="topbar">
+  <a class="brand" href="{{ root }}index.html">Study Time</a>
+  <nav class="crumbs">{% block crumbs %}{% endblock %}</nav>
+  <span class="spacer"></span>
+  <span class="muted small" title="When this page was generated">Updated {{ d.generated_local }}</span>
+  <button class="theme-toggle" type="button" aria-label="Switch light or dark theme" title="Switch theme">◐</button>
+</header>
+<main class="wrap">
+{% block main %}{% endblock %}
+</main>
+<div class="tooltip" role="tooltip" hidden></div>
+<script id="st-data" type="application/json">{{ data_json | safe }}</script>
+<script>{{ js | safe }}</script>
+</body>
+</html>

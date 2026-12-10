@@ -1,0 +1,80 @@
+name: Release
+
+# Push a tag such as v0.2.0. Wheels (one per platform, Python 3.10+ via abi3), the sdist and the
+# skill zips are attached to the GitHub release. The plugins' .mcp.json installs from that release:
+#   uvx --find-links https://github.com/<owner>/<repo>/releases/expanded_assets/v0.2.0 --from study-time-tools==0.2.0 study-time mcp
+# Keep the version in Cargo.toml, .claude-plugin/marketplace.json and src/plugins/*/ in step with the tag.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  wheels:
+    name: Wheel (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: x86_64, manylinux: auto }
+          - { os: ubuntu-latest, target: aarch64, manylinux: auto }
+          - { os: windows-latest, target: x64 }
+          - { os: macos-13, target: x86_64 }
+          - { os: macos-14, target: aarch64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: PyO3/maturin-action@v1
+        with:
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.manylinux || '' }}
+          args: --release --out dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheel-${{ matrix.os }}-${{ matrix.target }}
+          path: dist/*.whl
+
+  sdist-and-skills:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: PyO3/maturin-action@v1
+        with:
+          command: sdist
+          args: --out dist
+      - name: Check version matches the tag
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          grep -q "^version = \"$v\"" Cargo.toml
+          grep -q "study-time-tools==$v" src/plugins/study-time/.mcp.json
+      - run: python3 scripts/build_plugins.py --check
+      - run: bash scripts/package-skills.sh && mv dist/*.zip . 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdist-and-skills
+          path: |
+            dist/*.tar.gz
+            *.zip
+
+  release:
+    needs: [wheels, sdist-and-skills]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+      - name: Smoke test the Linux wheel
+        run: |
+          python3 -m pip install assets/*manylinux*x86_64*.whl
+          python3 -c "import json, study_time._core as c; core = c.Core(':memory:'); print(json.loads(core.course_list()))"
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: assets/*
+          generate_release_notes: true

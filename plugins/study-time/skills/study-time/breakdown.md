@@ -46,7 +46,7 @@ flowchart TD
     B4 --> B5{"B5 Breakdown check: all checks pass?"}
     B5 -- "No" --> B5A["B5a Add what is missing"]
     B5A --> B5
-    B5 -- "Yes" --> B6["B6 Deliver with next skills"]
+    B5 -- "Yes" --> B6["B6 Deliver with next skills, record the activity"]
     B6 --> DONE(["End"])
 ```
 
@@ -58,7 +58,7 @@ Scope is the whole course unless the user names lessons (`memory-contract.md` se
 
 ### G1 to G5 The gate
 
-Open `memory-contract.md`. Section 2 says where the memory can be, section 3 gives the gate in full, and section 6 explains the keys. The gate in short:
+Open `memory-contract.md`. Section 2 says where the memory can be, section 3 gives the gate in full, section 6 explains the keys, and section 9 says how to use the Study Time tools when they are connected: `memory_validate` at G1, `memory_outline` at G4 and G5, and `memory_get` with the `breakdown` preset to load the memory (add `brief: true` for the lesson cards' topic lists). If the user asks about a different course than the one this chat already uses, send STOP-S (`memory-contract.md` section 3) and end. The gate in short:
 
 | Node | Question or action | If yes | If no |
 |---|---|---|---|
@@ -150,6 +150,8 @@ Add the missing row, card or card field from the memory, and remove anything tha
 
 Print the header, map, cards and study order. If the course is long, stop at a lesson boundary, say which cards remain, and continue when the user replies "continue".
 
+With the Study Time tools connected, call `record_activity` with `kind: breakdown` and the lessons covered (`memory-contract.md` section 9.3).
+
 ## Common mistakes
 
 - Building the outline from file names or slide titles instead of the memory.
@@ -170,5 +172,6 @@ Print the header, map, cards and study order. If the course is long, stop at a l
 | test-me | a full practice test, 20 questions by default |
 | answer | an explanation of any single question |
 | hone-skills | 10 harder questions beyond the lecture level |
+| progress | your dashboard, weak points, quiz and test history, flashcards |
 
 End the response with the **Next** and **Flow** lines described in `memory-contract.md` section 8.

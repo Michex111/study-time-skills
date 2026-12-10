@@ -1,0 +1,26 @@
+[package]
+name = "study-time-core"
+description = "Memory parser, validator, organiser, SQLite store, indexer and analytics for Study Time"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "study_time_core"
+
+[[bin]]
+name = "stcore"
+path = "src/bin/stcore.rs"
+
+[dependencies]
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+chrono.workspace = true
+
+[dev-dependencies]
+proptest = "1"
+tempfile = "3"

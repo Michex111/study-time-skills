@@ -1,0 +1,13 @@
+{
+  "name": "study-time",
+  "version": "0.2.0",
+  "description": "All Study Time tools in one skill, chosen with a hashtag: study-planner, lesson-summary, breakdown, summarise, course-summary, quiz-me, test-me, answer, hone-skills and progress.",
+  "author": {
+    "name": "Chukwuebuka Madu",
+    "url": "https://github.com/Michex111"
+  },
+  "homepage": "https://github.com/Michex111/study-time-skills",
+  "repository": "https://github.com/Michex111/study-time-skills",
+  "license": "MIT",
+  "keywords": ["study", "education", "quiz", "revision", "flashcards"]
+}

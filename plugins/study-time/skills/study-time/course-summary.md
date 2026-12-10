@@ -63,7 +63,7 @@ Work out which of these the user sent:
 
 ### G1 to G5 The gate
 
-Open `memory-contract.md`. Section 2 says where the memory can be, section 3 gives the gate in full, and section 6 explains the keys. The gate in short:
+Open `memory-contract.md`. Section 2 says where the memory can be, section 3 gives the gate in full, section 6 explains the keys, and section 9 says how to use the Study Time tools when they are connected: `memory_validate` at G1, `memory_outline` at G4 and G5, and `memory_get` with the `course-summary` preset to load the memory, one lecture per call. If the user asks about a different course than the one this chat already uses, send STOP-S (`memory-contract.md` section 3) and end. The gate in short:
 
 | Node | Question or action | If yes | If no |
 |---|---|---|---|
@@ -150,6 +150,8 @@ End the reply with these lines and stop. Do not start the next lecture.
 **Lecture <n> of <total> done.** Reply **next** for Lecture <n+1>: <title>, or name any lecture to jump to it.
 ```
 
+With the Study Time tools connected, call `record_activity` with `kind: course_summary` and the lecture just written as `scope` (`memory-contract.md` section 9.3).
+
 After the last lecture the line is: "**All <total> lectures done.** Reply **next** for the cross-course wrap-up: how the lectures connect, the formula sheet and the final checklist."
 
 ### C6 Cross-course section
@@ -199,5 +201,6 @@ Coverage: <n> lectures, <n> questions answered, <n> difficulty findings, <n> out
 | test-me | a practice test, 20 questions by default |
 | answer | an explanation of any single question |
 | hone-skills | 10 harder questions beyond the lecture level |
+| progress | your dashboard, weak points, quiz and test history, flashcards |
 
 End each reply with the **Flow** line described in `memory-contract.md` section 8, after the next prompt.

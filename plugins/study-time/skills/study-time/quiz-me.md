@@ -8,7 +8,7 @@ Part of the **Study Time** bundle. Quizzes the user on **one lesson** in depth, 
 |---|---|---|
 | `memory-contract.md` | G1 | where the memory is, the gate, the key reference, the fixed STOP messages |
 | `formatting.md` | every step that writes text for the user | heading sizes, paragraphs, indentation, equation layout, call-outs |
-| `question-delivery.md` | Q3, Q5, Q6, Q7 | question format, quiz window or chat, question-writing rules, marking |
+| `question-delivery.md` | Q2, Q3, Q5, Q6, Q7 | weak points, question format, quiz window or chat, question-writing rules, marking |
 
 ## Rules that are never broken
 
@@ -16,7 +16,7 @@ Part of the **Study Time** bundle. Quizzes the user on **one lesson** in depth, 
 2. The user must name the lesson. If they have not, ask (STOP-Q) and end. Never pick a lesson for them and never fall back to the whole course.
 3. Pass the gate before writing any question. Never write a quiz from the raw course files or from general knowledge in place of the memory.
 4. No memory and no course materials means STOP-R: ask for the materials and end.
-5. The memory is read-only. Never edit it and never store quiz results in it.
+5. The memory is read-only. Never edit it and never store quiz results in it. With the Study Time tools connected, results are stored in the Study Time database with `record_attempt` (Q7).
 6. One lesson per quiz. Every question and answer must be traceable to that lesson's block.
 7. Answers stay hidden until the user attempts the quiz or asks for them.
 
@@ -47,7 +47,7 @@ flowchart TD
     Q4 -- "Yes" --> Q5{"Q5 Quiz window usable for this format?"}
     Q5 -- "Yes" --> Q6A["Q6a Deliver in the quiz window"]
     Q5 -- "No" --> Q6B["Q6b Deliver in chat, numbered"]
-    Q6A --> Q7["Q7 Mark, give feedback per objective, suggest next skills"]
+    Q6A --> Q7["Q7 Mark, record the attempt, give feedback per objective, suggest next skills"]
     Q6B --> Q7
     Q7 --> DONE(["End"])
 ```
@@ -72,7 +72,7 @@ If the user names several lessons, quiz the first one now and tell them the othe
 
 ### G1 to G5 The gate
 
-Open `memory-contract.md`. Section 2 says where the memory can be, section 3 gives the gate in full, and section 6 explains the keys. The gate in short:
+Open `memory-contract.md`. Section 2 says where the memory can be, section 3 gives the gate in full, section 6 explains the keys, and section 9 says how to use the Study Time tools when they are connected: `memory_validate` at G1, `memory_outline` at G4 and G5, and `memory_get` with the `quiz` preset to load the memory (scope: the named lesson). If the user asks about a different course than the one this chat already uses, send STOP-S (`memory-contract.md` section 3) and end. The gate in short:
 
 | Node | Question or action | If yes | If no |
 |---|---|---|---|
@@ -103,7 +103,7 @@ Run every step of the study-planner flowchart with no steps skipped. When the me
 
 ### Q2 Plan the quiz
 
-From the lesson block, list what must be covered and assign the N questions:
+From the lesson block, list what must be covered and assign the N questions. If the Study Time tools are connected, first follow `question-delivery.md` section 7: at least 30% of the questions aim at this lesson's weak points.
 
 1. Every `objective` gets at least one question. If N is smaller than the number of objectives, take the objectives with the highest levels and tell the user which were left out.
 2. Every `tricky` item, then every `forgettable` item, then every `emphasis` item gets a question, as far as N allows.
@@ -139,7 +139,7 @@ Follow `question-delivery.md` section 4. Start with one line naming the lesson a
 
 ### Q7 Mark and give feedback
 
-Follow `question-delivery.md` section 6, with the results table grouped by objective. For each objective say whether it is secure (all correct), shaky (some wrong) or not yet learned (all wrong), and name the memory items to revisit. In **What to do next**, choose from: `/summarise <this lesson>` to revise it, `/answer` for a question they want explained, `/quiz-me <this lesson>` again for a fresh set, `/test-me` when the lesson is secure, and `/hone-skills <this lesson>` when the score is 80% or higher.
+Follow `question-delivery.md` section 6, with the results table grouped by objective. With the tools connected, store the result with `record_attempt` (`memory-contract.md` section 9.3, `kind: quiz`) and use its reply for the weak-point line. For each objective say whether it is secure (all correct), shaky (some wrong) or not yet learned (all wrong), and name the memory items to revisit. In **What to do next**, choose from: `/summarise <this lesson>` to revise it, `/answer` for a question they want explained, `/quiz-me <this lesson>` again for a fresh set, `/test-me` when the lesson is secure, and `/hone-skills <this lesson>` when the score is 80% or higher.
 
 ## Common mistakes
 
@@ -162,5 +162,6 @@ Follow `question-delivery.md` section 6, with the results table grouped by objec
 | course-summary | a detailed study guide with questions and answers |
 | breakdown | a syllabus-style map of the course |
 | answer | an explanation of any single question |
+| progress | your dashboard, weak points, quiz and test history, flashcards |
 
 End the response with the **Next** and **Flow** lines described in `memory-contract.md` section 8.

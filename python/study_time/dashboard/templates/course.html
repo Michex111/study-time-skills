@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% set cs = c.summary %}{% set st = c.status %}
+{% block title %}{{ cs.title }} · Study Time{% endblock %}
+{% block crumbs %}<span aria-hidden="true">/</span> <span>{{ cs.title }}</span>{% endblock %}
+{% block main %}
+<section class="card summary-bar" style="--slot: var(--series-{{ c.slot }})">
+  <div><h1>{{ cs.title }}</h1><p class="muted">{{ cs.code or "" }}{% if cs.code %} · {% endif %}<span title="{{ cs.memory_path }}">memory file</span> {{ cs.memory_progress or "" }}, last updated {{ cs.last_updated or "not stated" }}</p></div>
+  <dl class="tiles">
+    <div class="tile"><dt>Lessons planned</dt><dd data-test="planned">{{ cs.lessons_complete }} of {{ cs.lessons_total }}</dd></div>
+    <div class="tile"><dt>Mastery</dt><dd>{{ c.mastery | pct }}</dd></div>
+    <div class="tile"><dt>Memory status</dt><dd>{% if cs.memory_status == "OK" %}<span class="status good"><span aria-hidden="true">✓</span> OK</span>{% elif cs.memory_status == "WARNINGS" %}<span class="status warning"><span aria-hidden="true">▲</span> Warnings</span>{% else %}<span class="status serious"><span aria-hidden="true">!</span> {{ cs.memory_status | capitalize }}</span>{% endif %}</dd></div>
+    <div class="tile"><dt>Open gaps</dt><dd>{{ st.open_gaps | length }}</dd></div>
+  </dl>
+  <div class="meter" role="img" aria-label="{{ cs.lessons_complete }} of {{ cs.lessons_total }} lessons planned"><span style="width: {{ (100 * cs.lessons_complete / cs.lessons_total) | round(1) if cs.lessons_total else 0 }}%"></span></div>
+</section>
+
+<section class="card">
+  <h2>Lessons</h2>
+  <div class="scroll-x">
+  <table class="data sortable" data-test="lessons">
+    <thead><tr><th>Lesson</th><th>Title</th><th>Status</th><th>Balance verdict</th><th>Priority</th><th class="num">Bank</th><th class="num">Mastery</th><th>Last practised</th></tr></thead>
+    <tbody>
+    {% for l in st.lessons %}{% set vs = verdict_status(l.verdict_final) %}
+    <tr data-lesson="{{ l.lesson_id }}">
+      <td data-sort="{{ loop.index }}" class="nowrap">{{ l.lesson_id | lesson_words }}</td>
+      <td>{{ l.title or "" }}</td>
+      <td>{% if l.planned %}<span class="status good"><span aria-hidden="true">✓</span> Planned</span>{% if l.status == "RESEARCH-PENDING" %}<br><span class="muted small">research pending</span>{% endif %}{% else %}<span class="status neutral"><span aria-hidden="true">○</span> Not planned</span>{% endif %}</td>
+      <td>{% if l.planned %}<span class="status {{ vs[0] }}"><span aria-hidden="true">{{ vs[1] }}</span> {{ (l.verdict_final or "").replace("-", " ") | lower | capitalize }}</span>{% if l.verdict_note %}<br><span class="muted small">note: {{ l.verdict_note | lower }}</span>{% endif %}{% else %}<span class="muted">–</span>{% endif %}</td>
+      <td data-sort="{{ {'HIGH': 3, 'MED': 2, 'LOW': 1}.get(l.priority, 0) }}">{% if l.priority in ("HIGH", "MED", "LOW") %}<strong>{{ l.priority | capitalize }}</strong>{% if l.priority_reason %}<br><span class="muted small">{{ l.priority_reason }}</span>{% endif %}{% else %}<span class="muted">–</span>{% endif %}</td>
+      <td class="num">{{ l.bank_size if l.planned else "–" }}</td>
+      <td class="num" data-sort="{{ l.mastery if l.mastery is not none else -1 }}">{% if l.mastery is not none %}<span class="bar-cell"><i style="width: {{ (l.mastery * 100) | round(1) }}%"></i></span>{{ l.mastery | pct }}{% elif l.mastery_evidence %}<span class="muted small">not enough data</span>{% else %}<span class="muted">–</span>{% endif %}</td>
+      <td>{{ (l.last_practised | date) or "–" }}</td>
+    </tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<div class="grid2">
+  <section class="card">
+    <h2>Open gaps</h2>
+    {% if st.open_gaps %}<ul class="list" data-test="gaps">
+      {% for g in st.open_gaps %}<li><span class="status serious"><span aria-hidden="true">!</span> {{ "Course" if g.lesson_id == "COURSE" else (g.lesson_id | lesson_words) }}</span> {{ g.text }}</li>{% endfor %}
+    </ul>{% else %}<p class="muted">No open gaps.</p>{% endif %}
+  </section>
+  <section class="card">
+    <h2>Top difficulties</h2>
+    {% if st.top_difficulties %}<ol class="list">{% for x in st.top_difficulties %}<li>{{ x.split(" :: ", 1)[-1] }} <span class="muted small">{{ x.split(".")[0] | lesson_words }}</span></li>{% endfor %}</ol>{% else %}<p class="muted">None recorded yet.</p>{% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <h2>Weak points</h2>
+  {% include "_weak.html" %}
+</section>
+
+<section class="card">
+  <h2>Resources</h2>
+  <div class="scroll-x"><table class="data sortable" data-test="resources">
+    <thead><tr><th>File</th><th>Type</th><th>Covers</th><th>Read</th></tr></thead>
+    <tbody>{% for r in st.resources %}<tr><td>{{ r.file }}</td><td>{{ (r.type or "").replace("-", " ") | lower }}</td><td>{{ r.covers }}</td><td>{% if r.read_status == "FAILED" %}<span class="status serious"><span aria-hidden="true">!</span> Failed</span>{% elif r.read_status == "FULL" %}<span class="status good"><span aria-hidden="true">✓</span> Full</span>{% else %}<span class="status neutral"><span aria-hidden="true">○</span> Indexed</span>{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

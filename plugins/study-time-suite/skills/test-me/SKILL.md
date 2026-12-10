@@ -13,7 +13,7 @@ Part of the **Study Time** bundle. Sets a practice test built on the Study Time 
 |---|---|---|
 | `memory-contract.md` | G1 | where the memory is, the gate, the key reference, the fixed STOP messages |
 | `formatting.md` | every step that writes text for the user | heading sizes, paragraphs, indentation, equation layout, call-outs |
-| `question-delivery.md` | T2, T4, T5, T6 | question format, quiz window or chat, question-writing rules, marking |
+| `question-delivery.md` | T1, T2, T4, T5, T6 | weak points, question format, quiz window or chat, question-writing rules, marking |
 
 ## Rules that are never broken
 
@@ -52,7 +52,7 @@ flowchart TD
     T3 -- "Yes" --> T4{"T4 Quiz window usable for this format?"}
     T4 -- "Yes" --> T5A["T5a Deliver in the quiz window"]
     T4 -- "No" --> T5B["T5b Deliver in chat, numbered"]
-    T5A --> T6["T6 Mark, report results, suggest next skills"]
+    T5A --> T6["T6 Mark, record the attempt, report results, suggest next skills"]
     T5B --> T6
     T6 --> DONE(["End"])
 ```
@@ -68,7 +68,7 @@ flowchart TD
 
 ### G1 to G5 The gate
 
-Open `memory-contract.md`. Section 2 says where the memory can be, section 3 gives the gate in full, and section 6 explains the keys. The gate in short:
+Open `memory-contract.md`. Section 2 says where the memory can be, section 3 gives the gate in full, section 6 explains the keys, and section 9 says how to use the Study Time tools when they are connected: `memory_validate` at G1, `memory_outline` at G4 and G5, and `memory_get` with the `test` preset to load the memory (scope: the lessons in the test). If the user asks about a different course than the one this chat already uses, send STOP-S (`memory-contract.md` section 3) and end. The gate in short:
 
 | Node | Question or action | If yes | If no |
 |---|---|---|---|
@@ -101,7 +101,7 @@ If you have to send STOP-P, add this line to it so the test-ready focus is not l
 
 ### T1 Build the test blueprint
 
-Decide what each of the N questions will test before writing any of them.
+Decide what each of the N questions will test before writing any of them. If the Study Time tools are connected, follow `question-delivery.md` section 7 first: at least 30% of the questions aim at the weak points in scope.
 
 1. **Lessons:** share N across the lessons in scope in proportion to `study.time.weight`. Every lesson gets at least 1 question when N is at least the number of lessons. If N is smaller, take lessons in order of `study.priority` (HIGH first) and tell the user which lessons are not in this test.
 2. **Objectives:** inside a lesson, no objective gets a second question until every objective has one.
@@ -138,7 +138,7 @@ Follow `question-delivery.md` section 4. Start with one line: the number of ques
 
 ### T6 Mark and report
 
-Follow `question-delivery.md` section 6. In **What to do next**, choose from: `/summarise <lesson>` or `/quiz-me <lesson>` for each weak lesson, `/answer` for a question they want explained, `/course-summary` if several lessons are weak, and `/hone-skills` when the score is 80% or higher.
+Follow `question-delivery.md` section 6. With the tools connected, store the result with `record_attempt` (`memory-contract.md` section 9.3, `kind: test`) and use its reply for the weak-point line. In **What to do next**, choose from: `/summarise <lesson>` or `/quiz-me <lesson>` for each weak lesson, `/answer` for a question they want explained, `/course-summary` if several lessons are weak, and `/hone-skills` when the score is 80% or higher.
 
 ## Common mistakes
 
@@ -162,5 +162,6 @@ Follow `question-delivery.md` section 6. In **What to do next**, choose from: `/
 | course-summary | a detailed study guide with questions and answers |
 | breakdown | a syllabus-style map of the course |
 | answer | an explanation of any single question |
+| progress | your dashboard, weak points, quiz and test history, flashcards |
 
 End the response with the **Next** and **Flow** lines described in `memory-contract.md` section 8.

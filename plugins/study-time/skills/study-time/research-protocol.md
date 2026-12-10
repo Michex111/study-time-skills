@@ -4,7 +4,7 @@ Use this file at P6a, P9 and P11 of the study-planner flowchart. It says how to 
 
 ## R0. Rules for all research
 
-1. Use Google Search and open the pages. A search result snippet is not a source: open the page and read the relevant part before recording anything from it.
+1. Use Google Search and open the pages. A search result snippet is not a source: open the page and read the relevant part before recording anything from it. When the Study Time tools are connected, open the pages your search found with `web_gather`: pass up to 8 URLs and a few keywords from the objective or difficulty you are researching. It returns only the readable sections that mention them, within a token budget, refuses sites on the do-not-use list, says whether the site is on the approved list (or must pass the vetting check), caches the page so it is never fetched twice, and gives a ready `reference` value. Fill in its `used.for` before saving. Read another section of the same page with `section`, from the cache. A page that `web_gather` could not open was not opened: do not record it.
 2. Search the approved list first (approved-sources.md). Go outside the list only when the approved sources do not cover the point, and only with sources that pass the vetting check in that file. Label those `list: VETTED`.
 3. Record every page you used as a `reference` line with its real URL and `opened: YES`. Never record a page you did not open. Never invent a URL, a title, a quote, a past question or an institution.
 4. Build search queries from the lesson: its title, its objectives, the key terms in the note, and the wording of the provided questions. Add the course level (for example "undergraduate", "first year").

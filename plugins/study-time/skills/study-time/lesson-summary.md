@@ -44,7 +44,7 @@ flowchart TD
     S3 -- "Yes" --> S4{"S4 Every tricky, forgettable, difficult and emphasised item included?"}
     S4 -- "No" --> S4A["S4a Add the missing items"]
     S4A --> S4
-    S4 -- "Yes" --> S5["S5 Deliver with the coverage line and next prompt"]
+    S4 -- "Yes" --> S5["S5 Deliver with the coverage line and next prompt, record the activity"]
     S5 --> DONE(["End"])
 ```
 
@@ -56,7 +56,7 @@ Note the lesson the user named, by number or by topic, if any. "next" means the 
 
 ### G1 to G5 The gate
 
-Open `memory-contract.md`. Section 2 says where the memory can be, section 3 gives the gate in full, and section 6 explains the keys. The gate in short:
+Open `memory-contract.md`. Section 2 says where the memory can be, section 3 gives the gate in full, section 6 explains the keys, and section 9 says how to use the Study Time tools when they are connected: `memory_validate` at G1, `memory_outline` at G4 and G5, and `memory_get` with the `summary` preset to load the memory (scope: the one lesson). If the user asks about a different course than the one this chat already uses, send STOP-S (`memory-contract.md` section 3) and end. The gate in short:
 
 | Node | Question or action | If yes | If no |
 |---|---|---|---|
@@ -152,6 +152,8 @@ Coverage: prepares you for <x> of <x> questions on this lesson. Trouble spots in
 **Next:** <two or three fitting options, for example quiz-me on this lesson, lesson-summary for the next lesson, or study-planner next to plan the next lesson>
 ```
 
+With the Study Time tools connected, call `record_activity` with `kind: lesson_summary` and the lesson (`memory-contract.md` section 9.3).
+
 ## Common mistakes
 
 - Refusing because the rest of the course is not planned. This skill needs one lesson only.
@@ -173,5 +175,6 @@ Coverage: prepares you for <x> of <x> questions on this lesson. Trouble spots in
 | test-me | a practice test, 20 questions by default |
 | answer | an explanation of any single question |
 | hone-skills | 10 harder questions beyond the lecture level |
+| progress | your dashboard, weak points, quiz and test history, flashcards |
 
 End the response with the **Flow** line described in `memory-contract.md` section 8.
