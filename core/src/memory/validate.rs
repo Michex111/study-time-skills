@@ -61,6 +61,7 @@ rules! {
     "R1.14", E, true,  "The text holds at least one block";
     "R1.15", W, false, "No template placeholders left in values (<...>)";
     "R1.16", E, true,  "Header lines are written exactly as the schema shows";
+    "R1.17", E, true,  "One memory holds one course (split a combined file)";
     "R2.1", E, false, "The COURSE block has every required key";
     "R2.2", E, false, "memory.schema is study-time/1";
     "R2.3", E, false, "memory.status is IN-PROGRESS or COMPLETE and matches the lesson index";
@@ -295,6 +296,25 @@ pub fn validate(parsed: &Parsed) -> Report {
                 format!("`{name}` is not COURSE or a lesson ID like L05"),
             );
         }
+    }
+
+    let titles: BTreeSet<&str> = parsed
+        .blocks
+        .iter()
+        .filter(|b| b.name == "COURSE")
+        .filter_map(|b| b.get("course.title"))
+        .collect();
+    if titles.len() > 1 {
+        cx.add(
+            "R1.17",
+            Some("COURSE"),
+            None,
+            format!(
+                "this file holds {} courses ({}); split it into one memory per course with `study-time split` or the memory_split tool",
+                titles.len(),
+                titles.iter().cloned().collect::<Vec<_>>().join(", ")
+            ),
+        );
     }
 
     let memory = Memory::from_parsed(parsed);

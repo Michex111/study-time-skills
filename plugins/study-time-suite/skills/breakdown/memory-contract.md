@@ -174,6 +174,7 @@ In Claude Code and Claude Desktop the Study Time tools may be connected (tool na
 |---|---|
 | `SESSION_COURSE_MISMATCH` | send STOP-S and end |
 | `MEMORY_DAMAGED`, or `memory_validate` returns `damaged: true` | send STOP-P with one line saying what is wrong, and end |
+| `memory_validate` lists rule R1.17 (one file holds several courses) | tell the user in one line, call `memory_split` on the file, then use the new folder of the course this chat is about |
 | `COURSE_REQUIRED` | the tools hold several courses and this chat has not used one yet: pass `memory_path` for the course folder the user means, or ask which course |
 | any other error | ignore the tools for this request and follow sections 2 to 8 |
 

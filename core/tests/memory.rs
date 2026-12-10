@@ -111,6 +111,8 @@ fn block_pasted_in_chat_is_read() {
 
 #[test]
 fn combined_file_splits_into_two_courses() {
+    let r = check("combined_two_courses.md");
+    assert!(r.structural && rules(&r, Severity::Error).contains(&"R1.17"));
     let parts = split_text(&fixture("combined_two_courses.md"));
     assert_eq!(parts.len(), 2);
     assert_eq!(parts[0].slug, "introductory-probability");

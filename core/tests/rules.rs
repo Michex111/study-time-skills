@@ -52,6 +52,7 @@ fn each_rule_fails_on_its_mutation_and_passes_on_the_valid_fixture() {
         ("R1.14", "no memory here".to_string()),
         ("R1.15", once(&v, "url: https://example.edu/stat1010/outline", "url: <full URL of the page>")),
         ("R1.16", format!("{v}\n===== STUDY-TIME-MEMORY | BLOCK: L04 REV 1 =====\n")),
+        ("R1.17", format!("{v}\n{}", v.replace("Introductory Probability", "Linear Algebra I").replace("REV: ", "REV: 1"))),
         ("R2.1", drop_line(&v, "course.level:")),
         ("R2.2", once(&v, "study-time/1", "study-time/2")),
         ("R2.3", once(&v, "memory.status: IN-PROGRESS", "memory.status: COMPLETE")),

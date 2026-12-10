@@ -185,6 +185,17 @@ def memory_patch(
     )
 
 
+@tool
+def memory_split(
+    memory_path: Path_,
+    out_dir: Annotated[
+        str | None, Field(description="Where to write <course>/study-time-memory.md (default: beside the file)")
+    ] = None,
+) -> str:
+    """Split a memory file that holds several courses (rule R1.17) into one memory per course folder. The original is backed up."""
+    return _run(engine().memory_split, memory_path=memory_path, out_dir=out_dir)
+
+
 # ---------------------------------------------------------------- courses and session
 
 
