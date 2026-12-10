@@ -10,7 +10,9 @@
 
 pub mod error;
 pub mod fsutil;
+pub mod index;
 pub mod memory;
+pub mod store;
 pub mod util;
 
 pub use error::{CoreError, Result};
