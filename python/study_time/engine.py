@@ -300,6 +300,8 @@ class Engine:
         known = _j(self.core.course_for_path, str(path)) if path.exists() else None
         if known:
             self._bind(known)
+        else:
+            self._refuse_new_course(path)
         out = _j(
             _core.write_blocks,
             str(path),
@@ -311,6 +313,21 @@ class Engine:
             keep_backups=self.keep_backups,
         )
         return self._after_write(path, out)
+
+    def _refuse_new_course(self, path: Path) -> None:
+        """Before a memory is created for a course this chat has not used, check the chat is not bound to another one."""
+        if not self.cfg.get("one_course_per_chat", True):
+            return
+        bound = (_j(self.core.session_info, self.session_id) or {}).get("course_id")
+        if bound:
+            row = next((c for c in _j(self.core.course_list) if c["course_id"] == bound), None)
+            title = row["title"] if row else bound
+            raise ToolError(
+                "SESSION_COURSE_MISMATCH",
+                f"this chat is for {title} ({bound}); a memory for another course at {path.parent} needs its own chat",
+                "Tell the user: one course per chat keeps each chat's context small and focused. Start a new chat for the other course and ask there.",
+                {"bound_course": bound, "requested_path": str(path)},
+            )
 
     def memory_patch(
         self,

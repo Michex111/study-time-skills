@@ -1,8 +1,8 @@
 name: Release
 
-# Push a tag such as v0.2.0. Wheels (one per platform, Python 3.10+ via abi3), the sdist and the
+# Push a tag such as v0.2.1. Wheels (one per platform, Python 3.10+ via abi3), the sdist and the
 # skill zips are attached to the GitHub release. The plugins' .mcp.json installs from that release:
-#   uvx --find-links https://github.com/<owner>/<repo>/releases/expanded_assets/v0.2.0 --from study-time-tools==0.2.0 study-time mcp
+#   uvx --find-links https://github.com/<owner>/<repo>/releases/expanded_assets/v0.2.1 --from study-time-tools==0.2.1 study-time mcp
 # Keep the version in Cargo.toml, .claude-plugin/marketplace.json and src/plugins/*/ in step with the tag.
 # To rebuild the assets of a tag that already exists, run this workflow by hand (Actions > Release >
 # Run workflow) and give the tag: the code is built from that tag, with this workflow file.
@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing tag to build and release, e.g. v0.2.0"
+        description: "Existing tag to build and release, e.g. v0.2.1"
         required: true
 
 env:

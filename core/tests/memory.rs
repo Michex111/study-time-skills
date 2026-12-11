@@ -242,6 +242,19 @@ fn write_block_refuses_half_written_and_invalid_blocks() {
     let cut = &L03[..L03.find("L03.score.nss").unwrap()];
     let e = write_blocks(&fixture("valid_course.md"), cut, &opts()).unwrap_err();
     assert_eq!(e.code, "BLOCK_INCOMPLETE");
+    assert!(
+        e.message.contains("no `===== END BLOCK: L03 =====` line"),
+        "{}",
+        e.message
+    );
+    let wrong_footer = L03.replace("===== END BLOCK: L03 =====", "===== END BLOCK: COURSE =====");
+    let e = write_blocks(&fixture("valid_course.md"), &wrong_footer, &opts()).unwrap_err();
+    assert!(
+        e.message
+            .contains("the END line names COURSE, but this block is L03"),
+        "{}",
+        e.message
+    );
     let no_obj: String = L03
         .lines()
         .filter(|l| !l.starts_with("L03.objective"))

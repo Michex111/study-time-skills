@@ -20,7 +20,7 @@ Rules for readers:
 3. **In full or not at all.** A memory you cannot read in full is not a memory. Never rebuild memory content from recollection or from the raw course files. If it is missing, the gate sends you to study-planner.
 4. **No codes in the reader's text.** Use the memory's content, and say where it comes from in words ("Lesson 5, the slope formula"). Never print item codes such as `L05.T2` in text the user reads. Codes may appear only in the Flow line.
 5. **Nothing invented.** If the memory does not contain something, say so. Do not fill the space from general knowledge unless the skill's own steps allow outside material, and then label it as outside the course materials.
-6. **One course per chat.** A chat works on one course only. If the user asks about a different course than the one this chat is already using, send STOP-S and end. Do not load a second course's memory into this chat.
+6. **One course per chat.** A chat works on one course only. A chat is working on a course from the first moment any of these is true: it was started in that course's folder, it has read, planned, quizzed, tested or summarised that course, or the user has been asking about that course. A dashboard of every course does not count. If the user then asks about a different course, send STOP-S and end, even if no tool has been called yet. Do not read, plan or load a second course in this chat.
 7. **History is stored by the tools in the Study Time database, never in the memory file.** Quiz, test and hone-skills results, and the record of which skills were run, go to the database through `record_attempt` and `record_activity` (section 9). Without the tools they stay in the chat. The memory stays read-only.
 
 ## 2. Where to look (G1)
@@ -134,7 +134,7 @@ End every response from a Study Time skill with:
 
 ## 9. Study Time tools (when connected)
 
-In Claude Code and Claude Desktop the Study Time tools may be connected (tool names such as `memory_validate`, `memory_get`, `record_attempt`). When they are, use them at the steps below. They read only what a step needs, so they save context, and they keep the quiz and test history. When they are not connected, or a call fails with anything other than the errors named here, carry on exactly as sections 2 to 8 say, without telling the user about the tools.
+In Claude Code and Claude Desktop the Study Time tools may be connected (tool names such as `memory_validate`, `memory_get`, `record_attempt`). To find out whether they are connected, look for tools whose names contain `study-time` and `memory_validate`. Some apps list tools only after a search: if you have a tool search (such as ToolSearch), search for `study-time memory_validate` before deciding. They are connected only if that finds them. Check once, before G1, and remember the answer for the whole request. When they are connected, use them at the steps below, and do not open `study-time-memory.md` yourself: `memory_validate` checks it, `memory_outline` shows the lessons, and `memory_get` returns exactly the lines a step needs, which keeps the chat's context small. They read only what a step needs, so they save context, and they keep the quiz and test history. When they are not connected, or a call fails with anything other than the errors named here, carry on exactly as sections 2 to 8 say, without telling the user about the tools.
 
 ### Steps and tools
 

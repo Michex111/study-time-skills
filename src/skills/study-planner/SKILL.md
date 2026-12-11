@@ -34,13 +34,13 @@ When the Study Time tools are connected (Claude Code or Claude Desktop with the 
 9. The memory is separate from ordinary chat memory. Write Study Time findings only into the Study Time Memory blocks, never into saved info or personal memory.
 10. Rewrite the memory only when (a) course material is analysed for the first time, (b) the user adds new course material, (c) lessons are still PENDING, or (d) the user explicitly asks for a rebuild. Otherwise leave it untouched.
 11. When information is missing, ask the user. Do not guess.
-12. One course per chat. If this chat already works on another course, send STOP-S and end: the new course needs its own chat.
+12. One course per chat. A chat is working on a course from the first moment any of these is true: it was started in that course's folder, it has read, planned, quizzed, tested or summarised that course, or the user has been asking about that course. A dashboard of every course does not count. If this chat already works on another course, send STOP-S and end before reading any file of the new course: it needs its own chat. A `SESSION_COURSE_MISMATCH` error from a tool means the same.
 
 > **STOP-S:** This chat is already working on **<the course in use here>**. To keep each chat's context small and focused, Study Time uses one chat per course. Please start a new chat for **<the other course>** and run study-planner there.
 
 ## Study Time tools
 
-Use these when they are connected. If a call fails with an error not named here, carry on without the tools for this request and do not mention them to the user.
+Use these when they are connected. To find out whether they are connected, look for tools whose names contain `study-time` and `memory_validate`. Some apps list tools only after a search: if you have a tool search (such as ToolSearch), search for `study-time memory_validate` before deciding. They are connected only if that finds them. Check once, at P0. If a call fails with an error not named here, carry on without the tools for this request and do not mention them to the user.
 
 | Step | Tool | Use |
 |---|---|---|

@@ -172,3 +172,23 @@ def test_planner_quiz_summary_dashboard(tmp_path):
     # History never lands in the memory file.
     assert text == (folder / "study-time-memory.md").read_text(encoding="utf-8")
     assert "quiz" not in text.lower().split("course.assessment")[0]
+
+
+def test_new_memory_for_another_course_is_refused_before_writing(tmp_path):
+    from study_time.engine import Engine, ToolError
+
+    prob = tmp_path / "Probability"
+    alg = tmp_path / "Algebra"
+    prob.mkdir()
+    alg.mkdir()
+    e = Engine(
+        db=str(tmp_path / "db.sqlite"), session_id="chat", config={"one_course_per_chat": True, "keep_backups": 3}
+    )
+    assert e.memory_write_block(str(prob), first_course_block())["ok"]
+    other = (
+        first_course_block().replace("Introductory Probability", "Linear Algebra I").replace("STAT 1010", "MATH 1200")
+    )
+    with pytest.raises(ToolError) as err:
+        e.memory_write_block(str(alg), other)
+    assert err.value.code == "SESSION_COURSE_MISMATCH"
+    assert not (alg / "study-time-memory.md").exists()

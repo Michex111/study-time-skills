@@ -6,21 +6,21 @@
   },
   "metadata": {
     "description": "Study Time: turn lecture notes, slides and past papers into a lesson-by-lesson study plan, then summarise, quiz, test and track progress.",
-    "version": "0.2.0"
+    "version": "0.2.1"
   },
   "plugins": [
     {
       "name": "study-time",
       "source": "./plugins/study-time",
       "description": "All Study Time tools in one skill, picked with a hashtag (#study-planner, #quiz-me, #progress, ...), plus the Study Time MCP tools.",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "category": "education"
     },
     {
       "name": "study-time-suite",
       "source": "./plugins/study-time-suite",
       "description": "The Study Time tools as ten separate skills that Claude picks from plain requests, plus the Study Time MCP tools.",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "category": "education"
     }
   ]
