@@ -82,6 +82,11 @@ fn each_rule_fails_on_its_mutation_and_passes_on_the_valid_fixture() {
         ("R4.7", drop_line(&v, "L01.research.rounds:")),
     ];
 
+    // Empty markers are valid values, not missing URLs.
+    let empty_refs = once(&v, "course.reference.G1: Probability course outline | url: https://example.edu/stat1010/outline | site: example.edu | list: VETTED | used.for: course objectives | opened: YES", "course.reference.G1: none");
+    let r = validate(&parse(&empty_refs));
+    assert!(r.issues.is_empty(), "{:#?}", r.issues);
+
     let mut covered = BTreeSet::new();
     for (rule, text) in &cases {
         let r = validate(&parse(text));

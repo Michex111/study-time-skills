@@ -112,7 +112,7 @@ If the user wants the answers without attempting ("show answers"), print the ful
 
 ## 7. Aiming at weak points (blueprint step)
 
-If the Study Time tools are connected, call `get_weak_points` with the lessons in scope before planning the questions (Q2, T1 or H1).
+If the Study Time tools are connected (checked before G1, `memory-contract.md` section 9), call `get_weak_points` with the lessons in scope before planning the questions (Q2, T1 or H1).
 
 1. If it returns weak points, aim at least 30% of the questions (rounded up) at the top ones: the objective itself, or the trap or easy-to-forget item, as each entry says. The rest of the plan's rules still hold (coverage, depth, style).
 2. Tell the user in one line, in words, before the questions: "4 of 10 questions aim at your weak points: Bayes' rule and ordered versus unordered selections."

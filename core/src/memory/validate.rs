@@ -197,6 +197,14 @@ fn is_url(s: &str) -> bool {
     s.contains("http://") || s.contains("https://")
 }
 
+/// `none`, `not stated` or `not found`: the schema's way of saying a list is empty.
+fn is_empty_marker(s: &str) -> bool {
+    matches!(
+        s.trim().to_ascii_lowercase().as_str(),
+        "none" | "not stated" | "not found"
+    )
+}
+
 fn level_ok(s: &str) -> bool {
     matches!(s.trim().parse::<u32>(), Ok(1..=6))
 }
@@ -555,7 +563,8 @@ pub fn validate(parsed: &Parsed) -> Report {
                 }
             }
             for (id, v, ln) in c.list("course.reference") {
-                if !is_url(v) {
+                // `none` is how the schema says "no course-level references" (rule 5).
+                if !is_url(v) && !is_empty_marker(v) {
                     cx.add("R3.7", at, Some(*ln), format!("course.reference.{id} has no URL"));
                 }
             }
@@ -674,7 +683,7 @@ pub fn validate(parsed: &Parsed) -> Report {
             }
         }
         for r in l.items_of("reference") {
-            if !r.field("url").is_some_and(is_url) {
+            if !r.field("url").is_some_and(is_url) && !is_empty_marker(&r.value) {
                 cx.add(
                     "R3.7",
                     at,

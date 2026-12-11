@@ -704,7 +704,7 @@ dependencies = [
 
 [[package]]
 name = "study-time-bindings"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "chrono",
  "pyo3",
@@ -715,7 +715,7 @@ dependencies = [
 
 [[package]]
 name = "study-time-core"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "chrono",
  "proptest",

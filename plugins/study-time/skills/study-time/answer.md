@@ -63,7 +63,7 @@ If the wording could mean two different things, ask one clarifying question befo
 
 ### G1 to G4 The gate
 
-Open `memory-contract.md`. Section 2 says where the memory can be, section 3 gives the gate in full, section 6 explains the keys, and section 9 says how to use the Study Time tools when they are connected: `memory_validate` at G1, `memory_outline` at G4 and G5, and `memory_get` with the `answer` preset to load the memory for the lessons the question maps to. If the user asks about a different course than the one this chat already uses, send STOP-S (`memory-contract.md` section 3) and end. The gate in short:
+Open `memory-contract.md`. Section 2 says where the memory can be, section 3 gives the gate in full, section 6 explains the keys, and section 9 says how to use the Study Time tools when they are connected. Before G1, check whether they are connected as section 9 says (some apps list them only after a tool search for `study-time`). If they are, do not read the memory file yourself; use them: `memory_validate` at G1, `memory_outline` at G4 and G5, and `memory_get` with the `answer` preset to load the memory for the lessons the question maps to. If the user asks about a different course than the one this chat already uses, send STOP-S (`memory-contract.md` section 3) and end. The gate in short:
 
 | Node | Question or action | If yes | If no |
 |---|---|---|---|

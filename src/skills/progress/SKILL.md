@@ -19,7 +19,7 @@ Part of the **Study Time** bundle. Shows how the student is doing: a GitHub-styl
 1. Follow the flowchart node by node, in order. Never skip, merge or reorder nodes.
 2. Never invent a number. Scores, streaks, mastery and weak points come only from the tools' replies. Without the tools, say they are not available and show only what the memory holds.
 3. The memory is read-only and holds no history. Never write anything into it.
-4. One course per chat. A request about one course that is not the course this chat already uses gets STOP-S (`memory-contract.md` section 3). The dashboard itself shows every course and is allowed in any chat.
+4. One course per chat. A request about one course that is not the course this chat already uses gets STOP-S (`memory-contract.md` section 3). The dashboard itself shows every course and is allowed in any chat, but it does not change which course the chat is for: a chat started in a course's folder is still that course's chat.
 5. Do not print memory blocks or item codes in text the user reads. Name lessons and items in words ("Lesson 5, the sign convention for work").
 6. Publish the dashboard as an artifact only when the user asks for it.
 
@@ -65,7 +65,7 @@ Keep any course, lesson or format the user named.
 
 ### K1 Study Time tools connected?
 
-The tools are connected when tools such as `build_dashboard` and `course_list` are available in this chat. If a first call fails because the tools are not reachable, answer No.
+The tools are connected when tools whose names contain `study-time` and `build_dashboard` are available in this chat. Some apps list tools only after a search: if you have a tool search (such as ToolSearch), search for `study-time build_dashboard` before deciding. If nothing is found, or a first call fails because the tools are not reachable, answer No.
 
 ### K1a and K1b Without the tools
 

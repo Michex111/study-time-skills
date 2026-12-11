@@ -34,7 +34,7 @@ Shared files used by the sub-skills: `formatting.md`, `memory-contract.md`, `que
 6. Format everything the user reads as `formatting.md` says.
 7. study-planner comes first. Every other sub-skill passes its gate (G1 to G5) and runs `study-planner.md` when the Study Time Memory is missing, stale or incomplete. If there are no course materials and no memory, the sub-skill stops and asks for them.
 8. When suggesting next steps to the user, show sub-skills as tags, for example `#quiz-me lecture 5`.
-9. One course per chat. If the request is about a different course than the one this chat already uses, send STOP-S from `memory-contract.md` section 3 and end.
+9. One course per chat. A chat is working on a course from the first moment any of these is true: it was started in that course's folder, it has read, planned, quizzed, tested or summarised that course, or the user has been asking about that course. A dashboard of every course does not count. If the request is about a different course than the one this chat already uses, send STOP-S from `memory-contract.md` section 3 and end.
 10. When the Study Time tools are connected (Claude Code or Claude Desktop with the plugin), the sub-skill files say where to use them (`memory-contract.md` section 9). Without them every sub-skill works as written.
 
 ## Flowchart

@@ -50,15 +50,37 @@ fn closed_or_refuse(p: &Parsed) -> Result<()> {
         ));
     }
     for b in &p.blocks {
-        if !b.is_closed() || b.footer_name.is_some() || !b.bad_lines.is_empty() {
+        // Say exactly what is wrong, with the line, so the block can be fixed in one try.
+        let mut problems: Vec<String> = Vec::new();
+        if !b.is_closed() {
+            problems.push(format!(
+                "no `===== END BLOCK: {} =====` line after the header on line {}",
+                b.name, b.header_line
+            ));
+        }
+        if let (Some(f), Some(ln)) = (&b.footer_name, b.footer_line) {
+            problems.push(format!(
+                "line {ln}: the END line names {f}, but this block is {}; write `===== END BLOCK: {} =====`",
+                b.name, b.name
+            ));
+        }
+        for (ln, text) in b.bad_lines.iter().take(5) {
+            let short: String = text.chars().take(60).collect();
+            problems.push(format!("line {ln} is not `key: value`: {short}"));
+        }
+        if b.bad_lines.len() > 5 {
+            problems.push(format!(
+                "{} more lines are not `key: value`",
+                b.bad_lines.len() - 5
+            ));
+        }
+        if !problems.is_empty() {
             return Err(CoreError::new(
                 "BLOCK_INCOMPLETE",
-                format!(
-                    "block {} is not complete: it needs its END line and only `key: value` lines",
-                    b.name
-                ),
-                "Send the whole block again.",
-            ));
+                format!("block {} is not complete: {}", b.name, problems.join("; ")),
+                "Fix those lines and send the whole block again.",
+            )
+            .with_details(serde_json::json!({ "block": b.name, "problems": problems })));
         }
         if block_kind(&b.name) == BlockKind::Unknown {
             return Err(CoreError::invalid_input(format!(

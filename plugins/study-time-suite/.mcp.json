@@ -4,9 +4,9 @@
       "command": "uvx",
       "args": [
         "--find-links",
-        "https://github.com/Michex111/study-time-skills/releases/expanded_assets/v0.2.0",
+        "https://github.com/Michex111/study-time-skills/releases/expanded_assets/v0.2.1",
         "--from",
-        "study-time-tools==0.2.0",
+        "study-time-tools==0.2.1",
         "study-time",
         "mcp"
       ]
