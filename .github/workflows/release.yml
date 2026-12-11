@@ -4,29 +4,43 @@ name: Release
 # skill zips are attached to the GitHub release. The plugins' .mcp.json installs from that release:
 #   uvx --find-links https://github.com/<owner>/<repo>/releases/expanded_assets/v0.2.0 --from study-time-tools==0.2.0 study-time mcp
 # Keep the version in Cargo.toml, .claude-plugin/marketplace.json and src/plugins/*/ in step with the tag.
+# To rebuild the assets of a tag that already exists, run this workflow by hand (Actions > Release >
+# Run workflow) and give the tag: the code is built from that tag, with this workflow file.
 
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build and release, e.g. v0.2.0"
+        required: true
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
 
 permissions:
   contents: write
 
 jobs:
   wheels:
-    name: Wheel (${{ matrix.target }})
+    name: Wheel (${{ matrix.platform }} ${{ matrix.target }})
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-latest, target: x86_64, manylinux: auto }
-          - { os: ubuntu-latest, target: aarch64, manylinux: auto }
-          - { os: windows-latest, target: x64 }
-          - { os: macos-13, target: x86_64 }
-          - { os: macos-14, target: aarch64 }
+          - { platform: linux, os: ubuntu-latest, target: x86_64, manylinux: auto }
+          - { platform: linux, os: ubuntu-latest, target: aarch64, manylinux: auto }
+          - { platform: windows, os: windows-latest, target: x64 }
+          # Both macOS wheels build on the Apple Silicon runner; the Intel one is cross-compiled,
+          # so the release does not depend on Intel macOS runner images, which GitHub retires.
+          - { platform: macos, os: macos-latest, target: x86_64 }
+          - { platform: macos, os: macos-latest, target: aarch64 }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -37,20 +51,22 @@ jobs:
           args: --release --out dist
       - uses: actions/upload-artifact@v4
         with:
-          name: wheel-${{ matrix.os }}-${{ matrix.target }}
+          name: wheel-${{ matrix.platform }}-${{ matrix.target }}
           path: dist/*.whl
 
   sdist-and-skills:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
       - uses: PyO3/maturin-action@v1
         with:
           command: sdist
           args: --out dist
       - name: Check version matches the tag
         run: |
-          v="${GITHUB_REF_NAME#v}"
+          v="${TAG#v}"
           grep -q "^version = \"$v\"" Cargo.toml
           grep -q "study-time-tools==$v" src/plugins/study-time/.mcp.json
       - run: python3 scripts/build_plugins.py --check
@@ -76,5 +92,6 @@ jobs:
           python3 -c "import json, study_time._core as c; core = c.Core(':memory:'); print(json.loads(core.course_list()))"
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.TAG }}
           files: assets/*
           generate_release_notes: true
